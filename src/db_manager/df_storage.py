@@ -30,7 +30,9 @@ class DataFrameStore:
             )
 
 
-    def load_data(self, query: str) -> pd.DataFrame:
+    def load_data(self, table_name: str) -> pd.DataFrame:
+        query = f'SELECT * FROM {table_name}'.strip()
+
         with self.connection_manager.get_connection() as conn:
             df = pd.read_sql_query(query, con=conn)
 

@@ -7,9 +7,11 @@ DB_PATH = 'db/xg_data.db'
 db_connection_manager = SQLConnectionManager(DB_PATH)
 df_store = DataFrameStore(db_connection_manager)
 
-ingest_data(df_store)
+df_dict = ingest_data(df_store, get_from_api=False)
 
-
+for season, df in df_dict.items():
+    print(season)
+    print(df)
 
 
 

@@ -12,12 +12,14 @@ BASE_URL = "https://www.nationalleague.ch/api/games/"
 GAME_ID = '1105000000'
 FIRST_SEASON = 2023
 LAST_SEASON = 2026
+TABLE_NAME = f'shot_'
 
 
-def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> None:
+def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[str, pd.DataFrame]:
     if get_from_api:
         all_seasons_data = fetch_data()
 
+        data_dict = {}
         for season, season_data in all_seasons_data.items():
 
             home_shots = [
@@ -34,15 +36,18 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> None:
             ]
 
             df_season = pd.DataFrame(home_shots + away_shots)
-            df_store.save_data(df_season, f'shot_{season}')
+            df_store.save_data(df_season, get_shot_table_name(season))
+            data_dict[season] = df_season
+
+        return data_dict
 
     else:
-        load_data()
+        return load_data(df_store)
 
 
 # TODO: inclure un dict avec nombre d'équipes par saison et calculer le nombre de matchs
 def fetch_data() -> dict[str, list[dict[str, Any]]]:
-    data = {}
+    data_dict = {}
 
     for season in range(FIRST_SEASON, LAST_SEASON + 1):
         season_data = []
@@ -52,10 +57,19 @@ def fetch_data() -> dict[str, list[dict[str, Any]]]:
             payload = fetch_payload(BASE_URL + str(game_id))
             season_data.append(payload)
 
-        data[str(season)] = season_data
+        data_dict[str(season)] = season_data
 
-    return data
+    return data_dict
 
 
-def load_data():
-    pass
+def load_data(df_store: DataFrameStore) -> dict[str, pd.DataFrame]:
+    data_dict = {}
+
+    for season in range(FIRST_SEASON, LAST_SEASON + 1):
+        data_dict[str(season)] = df_store.load_data(get_shot_table_name(str(season)))
+
+    return data_dict
+
+
+def get_shot_table_name(season: str) -> str:
+    return f'shot_{season}'
