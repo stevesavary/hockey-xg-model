@@ -10,6 +10,7 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
     dict_df_training_data = {}
 
     for season, df_raw_data in dict_df_raw_data.items():
+        print(f'Processing data for {season} season')
 
         # Enlever les tirs contrés
         df_training_data = df_raw_data[df_raw_data['type'] != 'BLOCK']

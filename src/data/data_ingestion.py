@@ -36,6 +36,7 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
             ]
 
             df_season = pd.DataFrame(home_shots + away_shots)
+            print('Saving data to database')
             df_store.save_data(df_season, get_shot_table_name(season))
             data_dict[season] = df_season
 
@@ -47,9 +48,11 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
 
 # TODO: inclure un dict avec nombre d'équipes par saison et calculer le nombre de matchs
 def fetch_data() -> dict[str, list[dict[str, Any]]]:
+    print('Getting data from league API')
     data_dict = {}
 
     for season in range(FIRST_SEASON, LAST_SEASON + 1):
+        print(f'Fetching data for {season} season')
         season_data = []
         base_game_id = int(str(season) + GAME_ID)
 
@@ -58,11 +61,13 @@ def fetch_data() -> dict[str, list[dict[str, Any]]]:
             season_data.append(payload)
 
         data_dict[str(season)] = season_data
+        print(f'Fetched data for {season} season')
 
     return data_dict
 
 
 def load_data(df_store: DataFrameStore) -> dict[str, pd.DataFrame]:
+    print('Loading data from database')
     data_dict = {}
 
     for season in range(FIRST_SEASON, LAST_SEASON + 1):
