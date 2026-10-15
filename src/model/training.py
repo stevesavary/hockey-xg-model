@@ -1,5 +1,6 @@
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
+import joblib
 
 
 TRAINING_SEASON = [2023, 2024, 2025]
@@ -56,4 +57,4 @@ def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
     print(f'Total goals scored in test data: {y_test.sum()}')
     print(f'Goals predicted by model: {test_probs.sum()}')
 
-    
+    joblib.dump(xg_model, 'model/xg_model.joblib')
