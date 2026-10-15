@@ -1,0 +1,59 @@
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+
+
+TRAINING_SEASON = [2023, 2024, 2025]
+TEST_SEASON = [2026]
+
+
+def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
+    training_data = []
+    test_data = []
+
+    for season, df in dict_df_training_data.items():
+        if int(season) in TRAINING_SEASON:
+            training_data.append(df)
+        if int(season) in TEST_SEASON:
+            test_data.append(df)
+
+    df_training_data = pd.concat(training_data)
+    df_test_data = pd.concat(test_data)
+
+    X_train = df_training_data[[
+        'distance', 
+        'angle', 
+        'is_pp', 
+        'is_sh', 
+        'time_since_last_shot_capped', 
+        'is_same_team', 
+        'is_rebound', 
+        'is_rush'
+    ]]
+    y_train = df_training_data['is_goal']
+    X_test = df_test_data[[
+        'distance', 
+        'angle', 
+        'is_pp', 
+        'is_sh', 
+        'time_since_last_shot_capped', 
+        'is_same_team', 
+        'is_rebound', 
+        'is_rush'
+    ]]
+    y_test = df_test_data['is_goal']
+
+    xg_model = HistGradientBoostingClassifier(
+        max_iter=300,
+        max_depth=4,
+        min_samples_leaf=100,
+        learning_rate=0.02,
+        random_state=42
+    )
+    print('Training model')
+    xg_model.fit(X_train, y_train)
+
+    test_probs = xg_model.predict_proba(X_test)[:, 1]
+    print(f'Total goals scored in test data: {y_test.sum()}')
+    print(f'Goals predicted by model: {test_probs.sum()}')
+
+    
