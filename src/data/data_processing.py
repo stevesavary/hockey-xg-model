@@ -15,11 +15,11 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
         # Enlever les tirs contrés
         df_training_data = df_raw_data[df_raw_data['type'] != 'BLOCK']
 
-        # Caculer distance au but
+        # Calculer position
         df_training_data['distance'] = np.sqrt((df_training_data['posXPercentage'] - POSX_GOAL)**2 + (df_training_data['posYPercentage'] - POSY_GOAL)**2)
-
-        # Caculer angle par rapport au but
         df_training_data['angle'] = np.arctan(np.abs((df_training_data['posXPercentage'] - POSX_GOAL)/(df_training_data['posYPercentage'] - POSY_GOAL)))
+        df_training_data['posXToGoal'] = abs(df_training_data['posXPercentage'] - POSX_GOAL)
+        df_training_data['posYToGoal'] = df_training_data['posYPercentage'] - POSY_GOAL
 
         # Créer variables pour situations PP / SH
         df_training_data['is_pp'] = np.where(df_training_data['sit'] == 'PP', 1, 0)
