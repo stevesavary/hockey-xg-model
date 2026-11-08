@@ -5,6 +5,16 @@ import joblib
 
 TRAINING_SEASON = [2023, 2024, 2025]
 TEST_SEASON = [2026]
+FEATURE_COLUMNS = [
+    'distance', 
+    'angle', 
+    'is_pp', 
+    'is_sh', 
+    'time_since_last_shot_capped', 
+    'is_same_team', 
+    'is_rebound', 
+    'is_rush'
+]
 
 
 def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
@@ -20,27 +30,9 @@ def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
     df_training_data = pd.concat(training_data)
     df_test_data = pd.concat(test_data)
 
-    X_train = df_training_data[[
-        'distance', 
-        'angle', 
-        'is_pp', 
-        'is_sh', 
-        'time_since_last_shot_capped', 
-        'is_same_team', 
-        'is_rebound', 
-        'is_rush'
-    ]]
+    X_train = df_training_data[FEATURE_COLUMNS]
     y_train = df_training_data['is_goal']
-    X_test = df_test_data[[
-        'distance', 
-        'angle', 
-        'is_pp', 
-        'is_sh', 
-        'time_since_last_shot_capped', 
-        'is_same_team', 
-        'is_rebound', 
-        'is_rush'
-    ]]
+    X_test = df_test_data[FEATURE_COLUMNS]
     y_test = df_test_data['is_goal']
 
     xg_model = HistGradientBoostingClassifier(
