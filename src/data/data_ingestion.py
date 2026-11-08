@@ -56,7 +56,7 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
                 if 'actions' in game_data and action['action'] in ['in', 'out']
             ]
             en_times = get_en_times(gk_actions)
-            df_season['IS_EN'] = df_season.apply( lambda row: get_is_en(row, en_times), axis=1)
+            df_season['is_en'] = df_season.apply( lambda row: get_is_en(row, en_times), axis=1)
 
             print(f'Saving {season} data to database')
             df_store.save_data(df_season, get_shot_table_name(season))

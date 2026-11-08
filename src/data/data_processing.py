@@ -66,29 +66,18 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
         df_training_data['is_goal'] = np.where(df_training_data['type'] == 'GOAL', 1, 0)
 
         # Nettoyer le dataframe
-        df_training_data = df_training_data.drop(columns=[
-            'game_id',
-            'team_id',
-            'pid',
-            'sec',
-            'time',
-            'sit',
-            'type',
-            'posX',
-            'posY',
-            'posXPercentage',
-            'posYPercentage',
-            'videoTime',
-            'xg',
-            'xgSum',
-            'unix',
-            'unixStart',
-            'prev_game_id', 
-            'prev_team_id', 
-            'prev_time', 
-            'raw_time_elapsed',
-            'time_since_last_shot'
-        ])
+        df_training_data = df_training_data[[
+            'distance', 
+            'angle', 
+            'is_pp', 
+            'is_sh', 
+            'time_since_last_shot_capped', 
+            'is_same_team', 
+            'is_rebound', 
+            'is_rush',
+            'is_en',
+            'is_goal'
+        ]]
 
         dict_df_training_data[season] = df_training_data
 
