@@ -2,8 +2,8 @@ import pandas as pd
 import numpy as np
 
 
-POSX_GOAL = 0.5
-POSY_GOAL = 4/24
+POSX_GOAL = 15
+POSY_GOAL = 4
 
 
 def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
@@ -16,10 +16,10 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
         df_training_data = df_raw_data[df_raw_data['type'] != 'BLOCK']
 
         # Calculer position
-        df_training_data['distance'] = np.sqrt((df_training_data['posXPercentage'] - POSX_GOAL)**2 + (df_training_data['posYPercentage'] - POSY_GOAL)**2)
-        df_training_data['angle'] = np.arctan(np.abs((df_training_data['posXPercentage'] - POSX_GOAL)/(df_training_data['posYPercentage'] - POSY_GOAL)))
-        df_training_data['posXToGoal'] = abs(df_training_data['posXPercentage'] - POSX_GOAL)
-        df_training_data['posYToGoal'] = df_training_data['posYPercentage'] - POSY_GOAL
+        df_training_data['distance'] = np.sqrt((df_training_data['posX'] - POSX_GOAL)**2 + (df_training_data['posY'] - POSY_GOAL)**2)
+        df_training_data['angle'] = np.arctan(np.abs((df_training_data['posX'] - POSX_GOAL)/(df_training_data['posY'] - POSY_GOAL)))
+        df_training_data['posXToGoal'] = df_training_data['posX'] - POSX_GOAL
+        df_training_data['posYToGoal'] = df_training_data['posY'] - POSY_GOAL
 
         # Créer variables pour situations PP / SH
         df_training_data['is_pp'] = np.where(df_training_data['sit'] == 'PP', 1, 0)

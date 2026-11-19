@@ -3,7 +3,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 import joblib
 
 
-TRAINING_SEASON = [2023, 2024, 2025]
+TRAINING_SEASON = [2022, 2023, 2024, 2025]
 TEST_SEASON = [2026]
 FEATURE_COLUMNS = [
     'distance', 
