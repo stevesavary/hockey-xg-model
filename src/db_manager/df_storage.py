@@ -3,7 +3,7 @@ import pandas as pd
 from db_manager import SQLConnectionManager
 
 
-MAX_SQLITE_PARAMS = 32766 # Le nombre de colonne de dataframe que sqlite peut enregistrer en un seul chunk
+MAX_SQLITE_PARAMS = 32766 # The amount of dataframe columns SQLite can save in a single chunk
 
 
 class DataFrameStore:

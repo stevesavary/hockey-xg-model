@@ -32,6 +32,7 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
         data_dict = {}
         for season, season_data in all_seasons_data.items():
 
+            # Extract shotsHome and shotsAway data structure and concatenate them
             home_shots = [
                 {"game_id": game_data["overview"]["gameId"], "team_id": game_data["overview"]["homeTeamId"], **shot} 
                 for game_data in season_data 
@@ -47,6 +48,7 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
 
             df_season = pd.DataFrame(home_shots + away_shots)
 
+            # Extract "in" and "out" from the actions data to get empty net time to create the is_en variable
             print(f'Adding EN data for {season} season')
             gk_actions = [
                 {'game_id': game_data['overview']['gameId'], **action}
@@ -56,7 +58,7 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
                 if 'actions' in game_data and action['action'] in ['in', 'out']
             ]
             en_times = get_en_times(gk_actions)
-            df_season['is_en'] = df_season.apply( lambda row: get_is_en(row, en_times), axis=1)
+            df_season['is_en'] = df_season.apply(lambda row: get_is_en(row, en_times), axis=1)
 
             print(f'Saving {season} data to database')
             df_store.save_data(df_season, get_shot_table_name(season))

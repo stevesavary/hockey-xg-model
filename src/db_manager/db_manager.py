@@ -19,8 +19,7 @@ class SQLConnectionManager:
     def get_connection(self):
         connection = sqlite3.connect(
             self.db_path,
-            check_same_thread=False, # Permet aux différents threads de Streamlit de partager la ressource
-            timeout=30.0 # Évite les crashs "database is locked" en attendant la fin des écritures concurrentes
+            timeout=30.0
         )
         try:
             yield connection

@@ -9,6 +9,7 @@ def main():
     db_connection_manager = SQLConnectionManager(DB_PATH)
     df_store = DataFrameStore(db_connection_manager)
 
+    # Set get_from_api to True to download game data from the api
     dict_df_raw_data = ingest_data(df_store, get_from_api=False)
     dict_df_training_data = process_data(dict_df_raw_data)
 

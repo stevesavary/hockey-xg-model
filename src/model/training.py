@@ -29,7 +29,6 @@ def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
             test_data.append(df)
 
     df_training_data = pd.concat(training_data)
-    
 
     X_train = df_training_data[FEATURE_COLUMNS]
     y_train = df_training_data['is_goal']
