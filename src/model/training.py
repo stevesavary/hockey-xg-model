@@ -13,7 +13,8 @@ FEATURE_COLUMNS = [
     'time_since_last_shot_capped', 
     'is_same_team', 
     'is_rebound', 
-    'is_rush'
+    'is_rush',
+    'is_en'
 ]
 
 
@@ -40,7 +41,8 @@ def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
         max_depth=4,
         min_samples_leaf=100,
         learning_rate=0.02,
-        random_state=42
+        random_state=42,
+        early_stopping=False
     )
     print('Training model')
     xg_model.fit(X_train, y_train)

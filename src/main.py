@@ -15,7 +15,7 @@ def main():
     for season, df_training_data in dict_df_training_data.items():
         df_store.save_data(df_training_data, f'training_data_{season}')
 
-    #train_model(dict_df_training_data)
+    train_model(dict_df_training_data)
 
 
 if __name__ == '__main__':
