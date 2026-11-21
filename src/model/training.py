@@ -17,7 +17,8 @@ FEATURE_COLUMNS = [
     'is_en'
 ]
 
-
+# Receives a dataframe with the model's features for each season, split the seasons
+# between training and testing dataframes and trains the model
 def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
     training_data = []
     test_data = []

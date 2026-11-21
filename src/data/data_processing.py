@@ -6,6 +6,29 @@ POSX_GOAL = 15
 POSY_GOAL = 4
 
 
+# Receives a dataframe of raw shot data for each season with columns:
+#
+# game_id: unique ID of the game
+# team_id: unique ID of the team who took the shot
+# posX: X coordinate where the shot was taken (0 = right board, 30 = left board)
+# posY: Y coordinate where the shot was taken (0 = back board, 4 = goal line, 24 = blue line)
+# sit: EQ = equal strength, PP = power play, PK = shorthanded
+# time: time in seconds at which the shot was taken
+# type: result of the shot (possible values: BLOCK, MISS, SOG, POST, GOAL)
+# 
+# Returns a dataframe of the shot features used to train the model for each season with columns:
+#
+# distance: distance to the centre of the net
+# angle: angle to the centre of the net (absolute value as there is no feature differenciating shots taken from the left or right side)
+# is_pp: 1 if the shot is taken by a team on the power play
+# is_sh: 1 if the shot is taken by a team playing shorthanded
+# time_since_last_shot_capped: how many seconds passed since the last shot (capped at 20s)
+# is_same_team: 1 if the shot is taken by the team who took the last shot
+# is_rebound: 1 if the shot is taken by the team who took the last shot and within 3 seconds of it
+# is_rush: 1 if the shot is not taken by the team who took the last shot and within 8 seconds of it
+# is_en: 1 if the shot is taken against an empty net
+# is_goal: 1 if the shot results in a goal
+
 def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
     dict_df_training_data = {}
 

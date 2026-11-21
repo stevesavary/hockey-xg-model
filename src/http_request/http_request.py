@@ -6,6 +6,7 @@ class APIRequestError(Exception):
     pass
 
 
+# Send a GET request to the provided URL and returns the JSON payload
 def fetch_payload(url: str, timeout: int = 5) -> Optional[Any]:
     try:
         response = requests.get(url, timeout=timeout)

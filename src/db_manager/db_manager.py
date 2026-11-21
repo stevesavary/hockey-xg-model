@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
+# Class that handle the SQLite database and provides connections
 class SQLConnectionManager:
     def __init__(self, db_path: str):
         self.db_path = Path(db_path)
