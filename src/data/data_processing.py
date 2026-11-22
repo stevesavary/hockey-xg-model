@@ -19,7 +19,8 @@ POSY_GOAL = 4
 # Returns a dataframe of the shot features used to train the model for each season with columns:
 #
 # distance: distance to the centre of the net
-# angle: angle to the centre of the net (absolute value as there is no feature differenciating shots taken from the left or right side)
+# angle: angle to the centre of the net (absolute value as there is no feature differenciating shots taken from the left or right side,
+#        negative values indicate shots taken from behind the goal line)
 # is_pp: 1 if the shot is taken by a team on the power play
 # is_sh: 1 if the shot is taken by a team playing shorthanded
 # time_since_last_shot_capped: how many seconds passed since the last shot (capped at 20s)
@@ -43,6 +44,7 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
         df_training_data['angle'] = np.arctan(np.abs((df_training_data['posX'] - POSX_GOAL)/(df_training_data['posY'] - POSY_GOAL)))
         df_training_data['posXToGoal'] = df_training_data['posX'] - POSX_GOAL
         df_training_data['posYToGoal'] = df_training_data['posY'] - POSY_GOAL
+        df_training_data['angle'] = df_training_data['angle'] * np.sign(df_training_data['posYToGoal'])
 
         # Variable for PP / SH situations
         df_training_data['is_pp'] = np.where(df_training_data['sit'] == 'PP', 1, 0)
