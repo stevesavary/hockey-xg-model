@@ -2,20 +2,8 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 import joblib
 
+from config import MODEL_CONFIG, FEATURE_COLUMNS, TRAINING_SEASON, TEST_SEASON
 
-TRAINING_SEASON = [2022, 2023, 2024, 2025, 2026]
-TEST_SEASON = []
-FEATURE_COLUMNS = [
-    'distance', 
-    'angle', 
-    'is_pp', 
-    'is_sh', 
-    'time_since_last_shot_capped', 
-    'is_same_team', 
-    'is_rebound', 
-    'is_rush',
-    'is_en'
-]
 
 # Receives a dataframe with the model's features for each season, split the seasons
 # between training and testing dataframes and trains the model
@@ -39,14 +27,7 @@ def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
         X_test = df_test_data[FEATURE_COLUMNS]
         y_test = df_test_data['is_goal']
 
-    xg_model = HistGradientBoostingClassifier(
-        max_iter=300,
-        max_depth=4,
-        min_samples_leaf=100,
-        learning_rate=0.02,
-        random_state=42,
-        early_stopping=False
-    )
+    xg_model = HistGradientBoostingClassifier(**MODEL_CONFIG)
     print('Training model')
     xg_model.fit(X_train, y_train)
 

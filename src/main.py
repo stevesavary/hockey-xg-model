@@ -2,8 +2,8 @@ from db_manager import SQLConnectionManager, DataFrameStore
 from data import ingest_data, process_data
 from model import train_model
 
+from config import DB_PATH
 
-DB_PATH = 'db/xg_data.db'
 
 def main():
     db_connection_manager = SQLConnectionManager(DB_PATH)

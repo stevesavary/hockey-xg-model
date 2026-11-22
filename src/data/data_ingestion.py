@@ -3,14 +3,12 @@ from typing import TYPE_CHECKING, Any
 import pandas as pd
 
 from http_request import fetch_payload
+from config import API_BASE_URL, BASE_GAME_ID
 
 if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
 
-BASE_URL = "https://www.nationalleague.ch/api/games/"
-GAME_ID = '1105000000'
-TABLE_NAME = f'shot_'
 GAMES_BY_SEASON = {
     2019: 300,
     2020: 300,
@@ -94,10 +92,10 @@ def fetch_data() -> dict[str, list[dict[str, Any]]]:
     for season, num_games in GAMES_BY_SEASON.items():
         print(f'Fetching data for {season} season')
         season_data = []
-        base_game_id = int(str(season) + GAME_ID)
+        base_game_id = int(str(season) + BASE_GAME_ID)
 
         for game_id in range(base_game_id + 1 , base_game_id + num_games + 1):
-            payload = fetch_payload(BASE_URL + str(game_id))
+            payload = fetch_payload(API_BASE_URL + str(game_id))
             season_data.append(payload)
 
         data_dict[str(season)] = season_data
