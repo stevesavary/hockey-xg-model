@@ -39,6 +39,9 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
         # Remove blocked shots
         df_training_data = df_raw_data[df_raw_data['type'] != 'BLOCK']
 
+        # Remove duplicates
+        df_training_data = df_training_data.drop_duplicates(subset=['game_id', 'team_id', 'pid', 'sec', 'time', 'posX', 'posY', 'type'])
+
         # Calculate shot position
         df_training_data['distance'] = np.sqrt((df_training_data['posX'] - POSX_GOAL)**2 + (df_training_data['posY'] - POSY_GOAL)**2)
         df_training_data['angle'] = np.arctan(np.abs((df_training_data['posX'] - POSX_GOAL)/(df_training_data['posY'] - POSY_GOAL)))
