@@ -3,22 +3,11 @@ from typing import TYPE_CHECKING, Any
 import pandas as pd
 
 from http_request import fetch_payload
-from config import API_BASE_URL, BASE_GAME_ID
+from config import API_BASE_URL, BASE_GAME_ID, GAMES_BY_SEASON
 
 if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
-
-GAMES_BY_SEASON = {
-    2019: 300,
-    2020: 300,
-    2021: 312,
-    2022: 338,
-    2023: 364,
-    2024: 364,
-    2025: 364,
-    2026: 364
-}
 
 # Load the raw data from the database if get_from_api = False
 # Call the API and extract the data if get_from_api = True
@@ -104,9 +93,9 @@ def fetch_data() -> dict[str, list[dict[str, Any]]]:
     return data_dict
 
 
-# Load shots data from the database into dataframes and returns a dictionary of all dataframes
+# Load shot data from the database into dataframes and returns a dictionary of all dataframes
 def load_data(df_store: DataFrameStore) -> dict[str, pd.DataFrame]:
-    print('Loading data from database')
+    print('Loading raw data from database')
     data_dict = {}
 
     for season in GAMES_BY_SEASON.keys():
@@ -168,3 +157,10 @@ def get_is_en(row: pd.Series, en_times: list[dict]) -> bool:
         for en_time in en_times 
         if row['team_id'] != en_time['team_id'] and row['game_id'] == en_time['game_id']
     )
+
+
+def raw_data_in_db(df_store: DataFrameStore) -> bool:
+    for season in GAMES_BY_SEASON:
+        if not df_store.table_has_data(get_shot_table_name(str(season))):
+            return False
+    return True

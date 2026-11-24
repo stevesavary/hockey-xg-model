@@ -23,6 +23,19 @@ FEATURE_COLUMNS = [
 TRAINING_SEASON = [2022, 2023, 2024, 2025]
 TEST_SEASON = [2026]
 
+# Data download information
+GAMES_BY_SEASON = {
+    2019: 300,
+    2020: 300,
+    2021: 312,
+    2022: 338,
+    2023: 364,
+    2024: 364,
+    2025: 364,
+    2026: 364,
+    # 2027: 364
+}
+
 # API configuration
 API_BASE_URL = "https://www.nationalleague.ch/api/games/"
 BASE_GAME_ID = '1105000000'

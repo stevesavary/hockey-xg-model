@@ -1,5 +1,12 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 import pandas as pd
 import numpy as np
+
+from config import GAMES_BY_SEASON
+
+if TYPE_CHECKING:
+    from db_manager import DataFrameStore
 
 
 POSX_GOAL = 15
@@ -30,7 +37,10 @@ POSY_GOAL = 4
 # is_en: 1 if the shot is taken against an empty net
 # is_goal: 1 if the shot results in a goal
 
-def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+def process_data(dict_df_raw_data: dict[str, pd.DataFrame], df_store: DataFrameStore, do_processing: bool=True) -> dict[str, pd.DataFrame]:
+    if not do_processing:
+        return load_processed_data(list(dict_df_raw_data.keys()), df_store)
+
     dict_df_training_data = {}
 
     for season, df_raw_data in dict_df_raw_data.items():
@@ -108,5 +118,29 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame]) -> dict[str, pd.Data
         ]]
 
         dict_df_training_data[season] = df_training_data
+        df_store.save_data(df_training_data, f'training_data_{season}')
 
     return dict_df_training_data
+
+
+# Load processed shot data from the database into dataframes and returns a dictionary of all dataframes
+def load_processed_data(seasons: list[str], df_store: DataFrameStore) -> dict[str, pd.DataFrame]:
+    print('Loading processed data from database')
+    dict_df_training_data = {}
+
+    for season in seasons:
+        dict_df_training_data[season] = df_store.load_data(get_data_table_name(season))
+
+    return dict_df_training_data
+
+
+# Check whether all preprocessed data are present in the database
+def preprocessed_data_in_db(df_store: DataFrameStore) -> bool:
+    for season in GAMES_BY_SEASON:
+        if not df_store.table_has_data(get_data_table_name(str(season))):
+            return False
+    return True
+
+
+def get_data_table_name(season: str) -> str:
+    return f'training_data_{season}'
