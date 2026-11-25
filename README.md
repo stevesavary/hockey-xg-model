@@ -158,6 +158,72 @@ There feature are added to help the model learn links between game flow data and
 
 The target is obtained by checking whether the value in the `type` field is equal to "GOAL".
 
+## Model Evaluation
+
+## Model Selection
+
 ## Data Selection
+
+This model was developed while the 2026-27 was underway, with the end goal of applying it to the 2026-27 season. Consequently, it was trained and tested on seasons between 2018-19 (the earliest season with data available on the public API) and 2025-26. In this section, each of these seasons will be referred to by the year in which they ended (i.e. 2026 refers to the 2025-26 season). 
+
+Since hockey is not a stationary environment, with playing style and other trends influencing the distribution of shot caracteristics evolving over time, the model should not be trained on future seasons so that information that was not available during the test season is not introduced. Furthermore, more recent seasons may better represent the current characteristics of the game. This makes it necessary to test different training windows to select the most appropriate training data for maximum performance.
+
+In this sections, different combinations of training and testing seasons are compared through the evaluation methods discussed earlier.
+
+### Characteristics by Season
+
+A quick inspection of the data reveals the following characteristics:
+
+| Season | Total Shots | Total Goals | Shooting Pct | Power Play Shots Pct | Shorthanded Shots Pct | Empty Net Shots Pct | Rebound Shots Pct | Rush Shots Pct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2019 | 25371 | 518 | 2.04 | 18.18 | 2.47 | 0.53 | 5.83 | 1.92 |
+| 2020 | 25378 | 601 | 2.37 | 17.16 | 2.36 | 0.45 | 4.91 | 1.84 |
+| 2021 | 26378 | 1822 | 6.91 | 11.16 | 11.4 | 0.64 | 8.48 | 1.49 |
+| 2022 | 28172 | 1913 | 6.79 | 10.89 | 9.2 | 0.65 | 7.14 | 1.68 |
+| 2023 | 29426 | 2064 | 7.01 | 10.49 | 9.42 | 0.83 | 7.19 | 1.57 |
+| 2024 | 30231 | 2011 | 6.65 | 9.99 | 8.27 | 0.85 | 7.3 | 1.45 |
+| 2025 | 29592 | 1997 | 6.75 | 9.38 | 8.1 | 0.76 | 7.64 | 1.43 |
+| 2026 | 28283 | 1955 | 6.91 | 9.32 | 7.9 | 0.87 | 6.31 | 1.27 |
+
+There is obviously an issue with data from the 2019 and 2020 seasons. First of all, the amount of goals recorded is not correct (this is confirmed by a quick look at the league table for these seasons). In addition, the proportion of shots recorded in different situation is considerably different from the other seasons, which suggest either dramatic changes in the way the game was played, or more likely a change in the way shots were recorded. Either way, it is reasonable to exclude the 2019 and 2020 seasons from the data potentially available to train the model.
+
+### Test Results
+
+#### All Tests
+
+| Training Seasons | Test Season | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2021, 22 | 2023 | 0.2277 | 0.06143 | 0.7436 | 2064 | 2255 | 1.093 |
+| 2022, 23 | 2024 | 0.2175 | 0.05803 | 0.7497 | 2011 | 2233 | 1.110 |
+| 2023, 24 | 2025 | 0.2189 | 0.05857 | 0.7520 | 1997 | 1968 | 0.985 |
+| 2024, 25 | 2026 | 0.2206 | 0.05955 | 0.7605 | 1955 | 1837 | 0.940 |
+| | | | | | | | |
+| 2021, 22, 23 | 2024 | 0.2172 | 0.05789 | 0.7508 | 2011 | 2251 | 1.119 |
+| 2022, 23, 24 | 2025 | 0.2188 | 0.05855 | 0.7517 | 1997 | 2047 | 1.025 |
+| 2023, 24, 25 | 2026 | 0.2204 | 0.05954 | 0.7612 | 1955 | 1850 | 0.946 |
+| | | | | | | | |
+| 2021, 22, 23, 24 | 2025 | 0.2187 | 0.05852 | 0.7518 | 1997 | 2071 | 1.037 |
+| 2022, 23, 24, 25 | 2026 | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
+| | | | | | | | |
+| 2021, 22, 23, 24, 25 | 2026 | 0.2204 | 0.05951 | 0.7602 | 1955 | 1925 | 0.985 |
+
+#### Summary
+
+| Size of Training Dataset | Mean Log Loss | Mean Brier Score | Mean ROC-AUC | Goal Ratio |
+| --- | --- | --- | --- | --- |
+| 2 seasons | 0.2211 | 0.05939 | 0.7514 | 1.033 |
+| 3 seasons | 0.2188 | 0.05866 | 0.7545 | 1.031 |
+| 4 seasons | 0.2194 | 0.05900 | 0.7562 | 1.005 |
+| 5 seasons | 0.2204 | 0.05951 | 0.7602 | 0.984 |
+
+
+The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC which increases with the size of the training dataset. 
+
+
+
+
+Four seasons were selected as the training window. While including additional historical data increases the training sample size, experiments showed that predictive performance did not improve when older seasons were included. This may indicate that more recent seasons better represent the current characteristics of the game. Four seasons offered the best balance between sample size and predictive performance.
+
+One final suggestion: When presenting your model's calibration, consider showing a reliability diagram with confidence intervals around the observed conversion rates. This would make it immediately apparent to anyone evaluating your model that the uncertainty in the highest bins is substantially greater than in the lower bins.
 
 ## Feature Selection
