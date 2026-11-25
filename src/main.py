@@ -3,7 +3,6 @@ import sys
 from db_manager import SQLConnectionManager, DataFrameStore
 from data import ingest_data, raw_data_in_db, process_data, preprocessed_data_in_db
 from model import train_model
-
 from config import DB_PATH
 
 
@@ -13,8 +12,6 @@ def main():
 
     raw_data_available = raw_data_in_db(df_store)
     preprocessed_data_available = preprocessed_data_in_db(df_store)
-
-    print(raw_data_available, preprocessed_data_available)
 
     get_from_api = '--api' in sys.argv or not raw_data_available
     process = '--preprocess' in sys.argv or not preprocessed_data_available

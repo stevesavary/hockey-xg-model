@@ -2,6 +2,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 import pandas as pd
 import numpy as np
+import math
 
 from config import GAMES_BY_SEASON
 
@@ -57,7 +58,9 @@ def process_data(dict_df_raw_data: dict[str, pd.DataFrame], df_store: DataFrameS
         df_training_data['angle'] = np.arctan(np.abs((df_training_data['posX'] - POSX_GOAL)/(df_training_data['posY'] - POSY_GOAL)))
         df_training_data['posXToGoal'] = df_training_data['posX'] - POSX_GOAL
         df_training_data['posYToGoal'] = df_training_data['posY'] - POSY_GOAL
-        df_training_data['angle'] = df_training_data['angle'] * np.sign(df_training_data['posYToGoal'])
+
+        # Shots from behind the net should have an angle between pi/2 and pi
+        df_training_data.loc[df_training_data['posYToGoal'] < 0, 'angle'] = math.pi - df_training_data['angle']
 
         # Variable for PP / SH situations
         df_training_data['is_pp'] = np.where(df_training_data['sit'] == 'PP', 1, 0)
