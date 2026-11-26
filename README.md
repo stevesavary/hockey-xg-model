@@ -185,7 +185,7 @@ A quick inspection of the data reveals the following characteristics:
 | 2025 | 29592 | 1997 | 6.75 | 9.38 | 8.1 | 0.76 | 7.64 | 1.43 |
 | 2026 | 28283 | 1955 | 6.91 | 9.32 | 7.9 | 0.87 | 6.31 | 1.27 |
 
-There is obviously an issue with data from the 2019 and 2020 seasons. First of all, the amount of goals recorded is not correct (this is confirmed by a quick look at the league table for these seasons). In addition, the proportion of shots recorded in different situation is considerably different from the other seasons, which suggest either dramatic changes in the way the game was played, or more likely a change in the way shots were recorded. Either way, it is reasonable to exclude the 2019 and 2020 seasons from the data potentially available to train the model.
+There is obviously an issue with data from the 2019 and 2020 seasons. First of all, the amount of goals recorded is not correct (this is confirmed by a quick look at the league table for these seasons). In addition, the proportion of shots recorded in different situation is considerably different from other seasons, which suggest either dramatic changes in the way the game was played, or more likely a change in the way shots were recorded. Either way, it is reasonable to exclude the 2019 and 2020 seasons from the data used to train the model.
 
 ### Test Results
 
@@ -216,14 +216,32 @@ There is obviously an issue with data from the 2019 and 2020 seasons. First of a
 | 4 seasons | 0.2194 | 0.05900 | 0.7562 | 1.005 |
 | 5 seasons | 0.2204 | 0.05951 | 0.7602 | 0.984 |
 
+The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC which increases with the size of the training dataset. A four season training window performs notably better at predicting the amount of goal scored, despite a slightly worse log loss and Brier score. This impression can be confirmed by looking at calibration.
 
-The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC which increases with the size of the training dataset. 
+#### Calibration
 
+Training on 2021, 22, 23 and 24, Testing on 2025
+| Bin | Actual Goal Rate | Predicted xG | Shots | Pred. xG Confidence Interval |
+| --- | --- | --- | --- | --- |
+| (0.0, 0.05] | 0.0226 | 0.0220 | 14934 | 0.00235 |
+| (0.05, 0.1] | 0.0719 | 0.0769 | 5978 | 0.00675 |
+| (0.1, 0.2]  | 0.1284 | 0.1345 | 8093 | 0.00743 |
+| (0.2, 0.4]  | 0.2217 | 0.2481 | 442 | 0.0403 |
+| **(0.4, 0.7]**  | **0.6000** | **0.5057** | **110** | **0.0934** |
+| (0.7, 1.0]  | 0.7714 | 0.8109 | 35 | 0.130 |
 
+Training on 2022, 23, 24 and 25, Testing on 2026
+| Bin | Actual Goal Rate | Predicted xG | Shots | Pred. xG Confidence Interval |
+| --- | --- | --- | --- | --- |
+| (0.0, 0.05] | 0.0219 | 0.0218 | 14690 | 0.00236 |
+| (0.05, 0.1] | 0.0760 | 0.0757 | 6160 | 0.00661 |
+| (0.1, 0.2]  | 0.1430 | 0.1361 | 6912 | 0.00808 |
+| (0.2, 0.4]  | 0.2381 | 0.2509 | 378 | 0.0437 |
+| (0.4, 0.7]  | 0.5045 | 0.5085 | 111 | 0.0930 |
+| **(0.7, 1.0]**  | **0.9375** | **0.7887** | **32** | **0.141** |
 
+The model shows good performances across the board, particularly for the top three bins, which include around 98% of the shots taken in either test season. Across the two experiments, only two bins (marked in bold) show an actual goal rate falling outside of the 95% confidence interval of the predicted xG. In both cases, this can be explained by the large amount of shots against an empty net (66/110 and 32/32 respectively). Since the data offer no information about pressure on the shooter, arguably the most important factor to evaluate the likelihood to score when there is not goalkeeper, it would be difficult to improve the model for this particular situation.
 
-Four seasons were selected as the training window. While including additional historical data increases the training sample size, experiments showed that predictive performance did not improve when older seasons were included. This may indicate that more recent seasons better represent the current characteristics of the game. Four seasons offered the best balance between sample size and predictive performance.
-
-One final suggestion: When presenting your model's calibration, consider showing a reliability diagram with confidence intervals around the observed conversion rates. This would make it immediately apparent to anyone evaluating your model that the uncertainty in the highest bins is substantially greater than in the lower bins.
+In the end, four seasons were selected as the training window.
 
 ## Feature Selection
