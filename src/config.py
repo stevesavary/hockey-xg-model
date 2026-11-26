@@ -33,7 +33,7 @@ GAMES_BY_SEASON = {
     2024: 364,
     2025: 364,
     2026: 364,
-    # 2027: 364
+    2027: 364
 }
 
 # API configuration

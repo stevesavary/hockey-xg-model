@@ -18,11 +18,13 @@ if TYPE_CHECKING:
 # shotsAway: all shots taken by the visiting team
 def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[str, pd.DataFrame]:
     if get_from_api:
-        all_seasons_data = fetch_data()
+        print('Getting data from public API')
 
         data_dict = {}
-        for season, season_data in all_seasons_data.items():
+        for season in GAMES_BY_SEASON:
+            season_data = fetch_data(season)
 
+            print(f'Processing shot data for {season} season')
             # Extract shotsHome and shotsAway data structures and concatenate them
             home_shots = [
                 {"game_id": game_data["overview"]["gameId"], "team_id": game_data["overview"]["homeTeamId"], **shot} 
@@ -52,7 +54,7 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
             #   },
             #   ... (same for 2nd and 3rd period) ...
             # ]
-            print(f'Adding EN data for {season} season')
+            print(f'Processing EN data for {season} season')
             gk_actions = [
                 {'game_id': game_data['overview']['gameId'], **action}
                 for game_data in season_data
@@ -73,24 +75,24 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
         return load_data(df_store)
 
 
-# Fetch all data from the API and puts them in a dictionary
-def fetch_data() -> dict[str, list[dict[str, Any]]]:
-    print('Getting data from league API')
-    data_dict = {}
+# Fetch season data from the API and puts them in a list
+def fetch_data(season: int) -> list[dict[str, Any]]:
+    print(f'Fetching data for {season} season')
+    
+    season_data = []
+    base_game_id = int(str(season) + BASE_GAME_ID)
+    num_games = GAMES_BY_SEASON[season]
 
-    for season, num_games in GAMES_BY_SEASON.items():
-        print(f'Fetching data for {season} season')
-        season_data = []
-        base_game_id = int(str(season) + BASE_GAME_ID)
-
-        for game_id in range(base_game_id + 1 , base_game_id + num_games + 1):
+    for game_id in range(base_game_id + 1 , base_game_id + num_games + 1):
+        try:
             payload = fetch_payload(API_BASE_URL + str(game_id))
             season_data.append(payload)
+        except Exception as exp:
+            print(f'Exception while fetching data for game {game_id}: {exp}')
 
-        data_dict[str(season)] = season_data
-        print(f'Fetched data for {season} season')
+    print(f'Fetched data for {season} season')
 
-    return data_dict
+    return season_data
 
 
 # Load shot data from the database into dataframes and returns a dictionary of all dataframes
@@ -99,12 +101,12 @@ def load_data(df_store: DataFrameStore) -> dict[str, pd.DataFrame]:
     data_dict = {}
 
     for season in GAMES_BY_SEASON.keys():
-        data_dict[str(season)] = df_store.load_data(get_shot_table_name(str(season)))
+        data_dict[str(season)] = df_store.load_data(get_shot_table_name(season))
 
     return data_dict
 
 
-def get_shot_table_name(season: str) -> str:
+def get_shot_table_name(season: int) -> str:
     return f'shot_{season}'
 
 
@@ -161,6 +163,6 @@ def get_is_en(row: pd.Series, en_times: list[dict]) -> bool:
 
 def raw_data_in_db(df_store: DataFrameStore) -> bool:
     for season in GAMES_BY_SEASON:
-        if not df_store.table_has_data(get_shot_table_name(str(season))):
+        if not df_store.table_has_data(get_shot_table_name(season)):
             return False
     return True
