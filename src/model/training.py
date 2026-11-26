@@ -36,4 +36,8 @@ def train_model(dict_df_training_data: dict[str, pd.DataFrame]) -> None:
         print(f'Total goals scored in test data: {y_test.sum()}')
         print(f'Goals predicted by model: {test_probs.sum()}')
 
-    joblib.dump(xg_model, 'model/xg_model.joblib')
+    model_file_name = 'xg_model'
+    if len(TEST_SEASON) > 0:
+        model_file_name = f'{model_file_name}_{TEST_SEASON[-1]}'
+
+    joblib.dump(xg_model, f'model/{model_file_name}.joblib')
