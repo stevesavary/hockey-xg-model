@@ -183,6 +183,7 @@ The data suggest that the model performs particularly well on the 2023-24 season
 
 
 
+
 ## Data Selection
 
 This model was developed while the 2026-27 was underway, with the end goal of applying it to the 2026-27 season. Consequently, it was trained and tested on seasons between 2018-19 (the earliest season with data available on the public API) and 2025-26. In this section, each of these seasons will be referred to by the year in which they ended (i.e. 2026 refers to the 2025-26 season). 
@@ -299,12 +300,17 @@ Since all sets of features have a positive impact on the model's predictive powe
 ## Hyperparameter Tuning
 
 
-## Potential Improvement
+## Potential Improvements
 
-improve definition of rebound and rush
-is shot from slot
-shots by same team within 30s
-cross ice play (last shot by same team within 3s from other side)
-include last shot type in rebound (is rebound only if last shot is SOG or POST)
+As data are obtained from a public API, getting more information about game events is outside of our control. The only new information that could be derived from the available data is the handedness of the player taking a shot. However, it is not directly provided and it would be necessary to individually fill it for every player, which would represent a considerable amount of work, but is certainly doable. Whether such an addition is desirable is, however, debatable. If the objective of the model is to evaluate a player's scoring skills, his handedness definitely plays a part in evaluating the quality of his scoring chances. On the other hand, if the model is used to evaluate how good a team is at creating scoring opportunities, it should not favour or penalise shots because of the characteristics of the players taking them.
 
-validate features by checking goal % was general goal %
+Another option to improve the model is to derive more features from the available data. Some options worthy of being explored are listed below.
+
+- Is a shot from the slot? A boolean value could easily be derived from the shot's coordinates to give more weight to shots from the most dangerous areas.
+- How many shots did the team take in the last 30 seconds? This could help the model recognise periods of sustained pressure.
+- Is the game in overtime? Overtimes are played 3 on 3 instead of 5 on 5, which is likely to have an incidence on the quality of scoring chances.
+- Did the shot result from a cross ice play? Checking whether the previous event happened within 2 seconds and on the other side of the ice could help the model identify shots where the goalkeeper is likely out of position.
+
+Current features could also be improved. The definition of rebounds (shots taken within 3 seconds of a shot by the same team) and counterattacks (shots taken within 8 seconds of a shot taken by the other team) were chosen arbitrarily and could potentially be improved through more thorough research. The type of the previous shot could also be taken into account to decide whether a shot is a rebound, as rebounds come from saves or shots on the post rather than from shots missing the net.
+
+Finally, the incidence of features on scoring probability should be more thoroughly investigated. The percentage of shots resulting in goals for a certain feature should be systematically compared to that of the entire dataset to get better information on their predictive value.
