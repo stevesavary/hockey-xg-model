@@ -181,6 +181,8 @@ The data suggest that the model performs particularly well on the 2023-24 season
 
 ## Model Selection
 
+
+
 ## Data Selection
 
 This model was developed while the 2026-27 was underway, with the end goal of applying it to the 2026-27 season. Consequently, it was trained and tested on seasons between 2018-19 (the earliest season with data available on the public API) and 2025-26. In this section, each of these seasons will be referred to by the year in which they ended (i.e. 2026 refers to the 2025-26 season). 
@@ -265,6 +267,34 @@ In the end, four seasons were selected as the training window.
 
 ## Feature Selection
 
+All tests so far have been done on the full set of features. However, it is important to make sure they all add predictive value to the model. In this section, the features described in the preprocessing section are split in four sets:
+
+| Feature Set | Features Included |
+|---|---|
+| Location | position, angle |
+| Game Situation | is_pp, is_sh, is_en |
+| Game Flow | time_since_last_shot_capped, is_same_team |
+| Inferred | is_rebound, is_rush |
+
+The feature sets were then progressively added to the model and its performance evaluated for each combination.
+
+#### Test Results
+
+| Training Seasons | Test Season | Features | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
+|-----------------|-------------|----------|----------|-------------|---------|---------------------|------------------------|------------|
+| 2021, 22, 23, 24 | 2025 | Location | 0.2280 | 0.06049 | 0.7165 | 1997 | 2081 | 1.042 |
+| 2021, 22, 23, 24 | 2025 | Location, Game Situation | 0.2193 | 0.05866 | 0.7484 | 1997 | 2070 | 1.037 |
+| 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow | 0.2187 | 0.05852 | 0.7518 | 1997 | 2071 | 1.037 |
+| 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow, Inferred | 0.2186 | 0.05851 | 0.7520 | 1997 | 2071 | 1.037 |
+||||||||||
+| 2022, 23, 24, 25 | 2026 | Location | 0.2282 | 0.06128 | 0.7347 | 1955 | 1908 | 0.976 |
+| 2022, 23, 24, 25 | 2026 | Location, Game Situation | 0.2209 | 0.05963 | 0.7583 | 1955 | 1905 | 0.974 |
+| 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow | 0.2203 | 0.05950 | 0.7602 | 1955 | 1904 | 0.974 |
+| 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow, Inferred | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
+
+The test results show that there is a major improvement when the game situation features are added to the sole shot location features, while adding the game flow feature provides a much smaller, though still noticeable improvement. The inferred features still seem to improve the model, but to a much smaller extent. Calibration is remarkably consistent through all sets of features. Another thing to notice is that the results are very similar between the two test seasons.
+
+Since all sets of features have a positive impact on the model's predictive power, it makes sense to keep them in the final version.
 
 ## Hyperparameter Tuning
 
