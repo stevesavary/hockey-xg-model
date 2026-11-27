@@ -1,5 +1,7 @@
 # Model training configuration
-MODEL_CONFIG = {
+from typing import Any, Final, List
+
+MODEL_CONFIG: Final[dict[str, Any]] = {
     'max_iter': 300,
     'max_depth': 4,
     'min_samples_leaf': 100,
@@ -8,7 +10,7 @@ MODEL_CONFIG = {
     'early_stopping': False
 }
 
-FEATURE_COLUMNS = [
+FEATURE_COLUMNS: Final[List[str]] = [
     'distance', 
     'angle', 
     'is_pp', 
@@ -20,11 +22,11 @@ FEATURE_COLUMNS = [
     'is_en'
 ]
 
-TRAINING_SEASON = [2023, 2024, 2025, 2026]
-TEST_SEASON = [2027]
+TRAINING_SEASON: Final[List[int]] = [2023, 2024, 2025, 2026]
+TEST_SEASON: Final[List[int]] = [2027]
 
 # Data download information
-GAMES_BY_SEASON = {
+GAMES_BY_SEASON: Final[dict[int, int]] = {
     2019: 300,
     2020: 300,
     2021: 312,
@@ -37,8 +39,8 @@ GAMES_BY_SEASON = {
 }
 
 # API configuration
-API_BASE_URL = "https://www.nationalleague.ch/api/games/"
-BASE_GAME_ID = '1105000000'
+API_BASE_URL: Final[str] = "https://www.nationalleague.ch/api/games/"
+BASE_GAME_ID: Final[str] = '1105000000'
 
 # Database file
-DB_PATH = 'db/xg_data.db'
+DB_PATH: Final[str] = 'db/xg_data.db'

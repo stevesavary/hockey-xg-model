@@ -1,10 +1,12 @@
+from typing import Final
+
 import pandas as pd
 import sqlite3
 
 from db_manager import SQLConnectionManager
 
 
-MAX_SQLITE_PARAMS = 32766 # The amount of dataframe columns SQLite can save in a single chunk
+MAX_SQLITE_PARAMS: Final[int] = 32766 # The amount of dataframe columns SQLite can save in a single chunk
 
 
 # Class that handle saving a pandas dataframe to the database and loading

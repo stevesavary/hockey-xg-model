@@ -1,5 +1,5 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 import pandas as pd
 import numpy as np
 import math
@@ -10,8 +10,8 @@ if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
 
-POSX_GOAL = 15
-POSY_GOAL = 4
+POSX_GOAL: Final[int] = 15
+POSY_GOAL: Final[int] = 4
 
 
 # Receives a dataframe of raw shot data for each season with columns:
