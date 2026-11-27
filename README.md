@@ -160,6 +160,25 @@ The target is obtained by checking whether the value in the `type` field is equa
 
 ## Model Evaluation
 
+Three key metrics where used to evaluate the model: log loss, Brier score and ROC-AUC. Furthermore, the predicted amount of goals scored was compared to the actual amount, split in bins for calibration.
+
+Both log loss and Brier score evaluate how close the probabilities are to the actual outcome. While log loss heavily penalises confident predictions that turn out to be incorrect, Brier score is based on the squared error and measures the average error. ROC-AUC indicates how well the model can rank shots according to their probability of resulting in a goal. Calibration reflects how well the predicted probability matches the observed frequency of goals scored.
+
+### Benchmark
+
+The league itself uses its own expected goals model, with its prediction for each individual shot available in the game data discussed in the "Raw Data" section, starting with the 2022-23 season. It can thus be used as a benchmark for the model developed in this project.
+
+#### Evaluation of the League's Own Expected Goals Model
+
+| Season | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2022-23 | 0.3988 | 0.06131 | 0.7252 | 2,064 | 1,920 | 0.9302 |
+| 2023-24 | 0.2150 | 0.05751 | 0.7625 | 2,011 | 2,106 | 1.0472 |
+| 2024-25 | 0.2365 | 0.06148 | 0.7013 | 1,997 | 1,637 | 0.8197 |
+| 2025-26 | 0.2404 | 0.06300 | 0.7024 | 1,955 | 1,611 | 0.8240 |
+
+The data suggest that the model performs particularly well on the 2023-24 season, but has considerably worsen since.
+
 ## Model Selection
 
 ## Data Selection
@@ -168,7 +187,7 @@ This model was developed while the 2026-27 was underway, with the end goal of ap
 
 Since hockey is not a stationary environment, with playing style and other trends influencing the distribution of shot caracteristics evolving over time, the model should not be trained on future seasons so that information that was not available during the test season is not introduced. Furthermore, more recent seasons may better represent the current characteristics of the game. This makes it necessary to test different training windows to select the most appropriate training data for maximum performance.
 
-In this sections, different combinations of training and testing seasons are compared through the evaluation methods discussed earlier.
+In this sections, different combinations of training and testing seasons are compared with the evaluation methods discussed earlier.
 
 ### Characteristics by Season
 
@@ -245,3 +264,17 @@ The model shows good performances across the board, particularly for the top thr
 In the end, four seasons were selected as the training window.
 
 ## Feature Selection
+
+
+## Hyperparameter Tuning
+
+
+## Potential Improvement
+
+improve definition of rebound and rush
+is shot from slot
+shots by same team within 30s
+cross ice play (last shot by same team within 3s from other side)
+include last shot type in rebound (is rebound only if last shot is SOG or POST)
+
+validate features by checking goal % was general goal %
