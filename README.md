@@ -376,7 +376,7 @@ This model was then tested on data from the 2026 to compare it to the one using 
 | Default Set | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
 | Grid Search Result | 0.2203 | 0.05955 | 0.7610 | 1955 | 1904 | 0.974 |
 
-This suggests that the default set of hyperparameters is extremely close to the optimal one.
+This suggests that the default set of hyperparameters is extremely close to the optimal one. Since there is no statistically significant improvement, the final version will keep the default hyperparameters.
 
 ## Potential Improvements
 
