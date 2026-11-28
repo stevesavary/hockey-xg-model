@@ -183,7 +183,7 @@ The data suggest that the model performs particularly well on the 2023-24 season
 
 Most modern expected goal models use a gradient boosting classification tree such as sklearn's HistGradientBoostingClassifier. However, it is still interesting to consider how it performs against other classification algorithms such as logistic regression or random forest.
 
-All three algorithm were trained with a set of default hyperparameters on three different three season windows and applied to the following season. The following table shows the mean scores for all three training and test season combinations for each algorithm.
+These three algorithm were trained with a set of default hyperparameters on three different three season windows and applied to the following season. The following table shows the mean scores for all three training and test season combinations for each algorithm.
 
 | Algorithm | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -199,7 +199,7 @@ Considering the initial bias towards gradient boosting, it makes sense to select
 
 This model was developed while the 2026-27 was underway, with the end goal of applying it to the 2026-27 season. Consequently, it was trained and tested on seasons between 2018-19 (the earliest season with data available on the public API) and 2025-26. In this section, each of these seasons will be referred to by the year in which they ended (i.e. 2026 refers to the 2025-26 season). 
 
-Since hockey is not a stationary environment, with playing style and other trends influencing the distribution of shot caracteristics evolving over time, the model should not be trained on future seasons so that information that was not available during the test season is not introduced. Furthermore, more recent seasons may better represent the current characteristics of the game. This makes it necessary to test different training windows to select the most appropriate training data for maximum performance.
+Since hockey is not a stationary environment, with playing style and other trends influencing the distribution of shot characteristics evolving over time, the model should not be trained on future seasons so that information that was not available during the test season is not introduced. Furthermore, more recent seasons may better represent the current characteristics of the game. This makes it necessary to test different training windows to select the most appropriate training data for maximum performance.
 
 In this sections, different combinations of training and testing seasons are compared with the evaluation methods discussed earlier.
 
@@ -249,7 +249,7 @@ There is obviously an issue with data from the 2019 and 2020 seasons. First of a
 | 4 seasons | 0.2194 | 0.05900 | 0.7562 | 1.005 |
 | 5 seasons | 0.2204 | 0.05951 | 0.7602 | 0.984 |
 
-The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC which increases with the size of the training dataset. A four season training window performs notably better at predicting the amount of goal scored, despite a slightly worse log loss and Brier score. This impression can be confirmed by looking at calibration.
+The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC, which increases with the size of the training dataset. A four season training window performs notably better at predicting the amount of goal scored, despite a slightly worse log loss and Brier score. This impression can be confirmed by looking at calibration.
 
 #### Calibration
 
@@ -273,9 +273,9 @@ Training on 2022, 23, 24 and 25, Testing on 2026
 | (0.4, 0.7]  | 0.5045 | 0.5085 | 111 | 0.0930 |
 | **(0.7, 1.0]**  | **0.9375** | **0.7887** | **32** | **0.141** |
 
-The model shows good performances across the board, particularly for the top three bins, which include around 98% of the shots taken in either test season. Across the two experiments, only two bins (marked in bold) show an actual goal rate falling outside of the 95% confidence interval of the predicted xG. In both cases, this can be explained by the large amount of shots against an empty net (66/110 and 32/32 respectively). Since the data offer no information about pressure on the shooter, arguably the most important factor to evaluate the likelihood to score when there is not goalkeeper, it would be difficult to improve the model for this particular situation.
+The model shows good performances across the board, particularly for the top three bins, which include around 98% of the shots taken in either test season. Across the two experiments, only two bins (marked in bold) show an actual goal rate falling outside of the 95% confidence interval of the predicted xG. In both cases, this can be explained by the large amount of shots against an empty net (66/110 and 32/32 respectively). Since the data offer no information about pressure on the shooter, arguably the most important factor to evaluate the likelihood to score when there is no goalkeeper, it would be difficult to improve the model for this particular situation.
 
-In the end, four seasons were selected as the training window.
+In the end, a four season training window was retained.
 
 ## Feature Selection
 
@@ -311,16 +311,21 @@ Since all sets of features have a positive impact on the model's predictive powe
 ## Hyperparameter Tuning
 
 
+## Conclusion
+
+
+
+
 ## Potential Improvements
 
 As data are obtained from a public API, getting more information about game events is outside of our control. The only new information that could be derived from the available data is the handedness of the player taking a shot. However, it is not directly provided and it would be necessary to individually fill it for every player, which would represent a considerable amount of work, but is certainly doable. Whether such an addition is desirable is, however, debatable. If the objective of the model is to evaluate a player's scoring skills, his handedness definitely plays a part in evaluating the quality of his scoring chances. On the other hand, if the model is used to evaluate how good a team is at creating scoring opportunities, it should not favour or penalise shots because of the characteristics of the players taking them.
 
-Another option to improve the model is to derive more features from the available data. Some options worthy of being explored are listed below.
+Another option to improve the model is to derive more features from the available data. Some options worthy of exploring are listed below.
 
 - Is a shot from the slot? A boolean value could easily be derived from the shot's coordinates to give more weight to shots from the most dangerous areas.
 - How many shots did the team take in the last 30 seconds? This could help the model recognise periods of sustained pressure.
 - Is the game in overtime? Overtimes are played 3 on 3 instead of 5 on 5, which is likely to have an incidence on the quality of scoring chances.
-- Did the shot result from a cross ice play? Checking whether the previous event happened within 2 seconds and on the other side of the ice could help the model identify shots where the goalkeeper is likely out of position.
+- Did the shot result from a cross ice play? Checking whether the previous event happened within 2 seconds and on the other side of the ice could help the model identify shots where the goalkeeper is likely to be out of position.
 
 Current features could also be improved. The definition of rebounds (shots taken within 3 seconds of a shot by the same team) and counterattacks (shots taken within 8 seconds of a shot taken by the other team) were chosen arbitrarily and could potentially be improved through more thorough research. The type of the previous shot could also be taken into account to decide whether a shot is a rebound, as rebounds come from saves or shots on the post rather than from shots missing the net.
 
