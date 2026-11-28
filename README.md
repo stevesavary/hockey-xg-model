@@ -181,7 +181,7 @@ The data suggest that the model performs particularly well on the 2023-24 season
 
 ## Model Selection
 
-Most modern expected goal models use a gradient boosting classification tree such as sklearn's HistGradientBoostingClassifier. However, it is still interesting to consider how it performs against other classification algorithms such as logistic regression or random forest.
+Most modern expected goal models use a gradient boosting classification tree such as sklearn's ```HistGradientBoostingClassifier```. However, it is still interesting to consider how it performs against other classification algorithms such as logistic regression or random forest.
 
 These three algorithm were trained with a set of default hyperparameters on three different three season windows and applied to the following season. The following table shows the mean scores for all three training and test season combinations for each algorithm.
 
@@ -191,7 +191,7 @@ These three algorithm were trained with a set of default hyperparameters on thre
 | Random Forest | 0.2201 | 0.05879 | 0.7497 | 1986 | 2053 | 1.033 |
 | Gradient Boosting | 0.2188 | 0.05866 | 0.7546 | 1986 | 2049 | 1.031 |
 
-The test confirms that gradient boosting outperforms the other algorithm. Importantly, it should be noted that the trends observed in the mean values also appears in all three individual test seasons. In other words, gradient boosting performs better in all three metrics for all three test seasons.
+The test confirms that gradient boosting outperforms the other algorithm. Importantly, it should be noted that the trends observed in the mean values also appears in all three individual test seasons. In other words, gradient boosting performs better in all three metrics for all three test seasons. More importantly, the results are already better than the league's own model.
 
 Considering the initial bias towards gradient boosting, it makes sense to select it for this project. Still, a more thorough investigation would be required to establish whether these results are statistically significant. It should also be noted that all tests were done with a default set of hyperparameters without any tuning.
 
@@ -293,7 +293,7 @@ The feature sets were then progressively added to the model and its performance 
 #### Test Results
 
 | Training Seasons | Test Season | Features | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
-|-----------------|-------------|----------|----------|-------------|---------|---------------------|------------------------|------------|
+|---|---|---|---|---|---|---|---|---|
 | 2021, 22, 23, 24 | 2025 | Location | 0.2280 | 0.06049 | 0.7165 | 1997 | 2081 | 1.042 |
 | 2021, 22, 23, 24 | 2025 | Location, Game Situation | 0.2193 | 0.05866 | 0.7484 | 1997 | 2070 | 1.037 |
 | 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow | 0.2187 | 0.05852 | 0.7518 | 1997 | 2071 | 1.037 |
@@ -310,11 +310,73 @@ Since all sets of features have a positive impact on the model's predictive powe
 
 ## Hyperparameter Tuning
 
+So far, all tests were done using a combination of hyperparameter that consists of reasonable, but arbitrarily set values.
 
-## Conclusion
+```python
+xg_model = HistGradientBoostingClassifier(
+    loss='log_loss',
+    max_iter=300,
+    max_depth=4,
+    min_samples_leaf=100,
+    learning_rate=0.02,
+    random_state=42,
+    early_stopping=False
+)
+```
 
+The following combinations were then tried using sklearn's ```RandomizedSearchCV``` class:
 
+```python
+param_distribution = {
+    "learning_rate": [0.01, 0.015, 0.02, 0.03, 0.05],
+    "max_iter": [200, 300, 400, 500, 600],
+    "max_leaf_nodes": [7, 9, 15, 20, 31],
+    "max_depth": [3, 4, 5, 6, None],
+    "min_samples_leaf": [50, 75, 100, 125, 150],
+    "l2_regularization": [0, 0.1, 0.5, 1, 2, 5, 10],
+    "max_bins": [128, 180, 200, 255],
+    "max_features": [0.7, 0.8, 0.9, 1.0]
+}
+```
 
+The dataset consisted of all data from the 2022, 2023, 2024 and 2025 seasons, trying 75 parameter combinations with 5-fold cross validation. The 2026 season was set aside as a test dataset. The search gave the following results:
+
+```
+Best parameters:
+{'min_samples_leaf': 125, 'max_leaf_nodes': 7, 'max_iter': 500, 'max_features': 0.8, 'max_depth': 3, 'max_bins': 200, 'learning_rate': 0.02, 'l2_regularization': 1}
+Best CV log loss:
+0.2191894978725868
+```
+
+Further fine tuning was then done using the ```GridSearchCV``` class. The following options were considered:
+
+```python
+param_distribution = {
+    "min_samples_leaf": [100, 125, 150],
+    "max_leaf_nodes": [5, 7, 9],
+    "max_iter": [400, 500, 600],
+    "max_depth": [3, 4],
+    "l2_regularization": [0.5, 1, 2],
+}
+```
+
+Using the same dataset, still with 5-fold cross validation, resulted in:
+
+```
+Best parameters:
+{'l2_regularization': 1, 'max_depth': 4, 'max_iter': 500, 'max_leaf_nodes': 9, 'min_samples_leaf': 100}
+Best CV log loss:
+0.21919401713435507
+```
+
+This model was then tested on data from the 2026 to compare it to the one using default hyperparameters.
+
+| Hyperparameters | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
+|---|---|---|---|---|---|---|---|---|
+| Default Set | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
+| Grid Search Result | 0.2203 | 0.05955 | 0.7610 | 1955 | 1904 | 0.974 |
+
+This suggests that the default set of hyperparameters is extremely close to the optimal one.
 
 ## Potential Improvements
 
