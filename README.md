@@ -372,7 +372,7 @@ Best CV log loss:
 This model was then tested on data from the 2026 to compare it to the one using default hyperparameters.
 
 | Hyperparameters | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
-|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | Default Set | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
 | Grid Search Result | 0.2203 | 0.05955 | 0.7610 | 1955 | 1904 | 0.974 |
 
