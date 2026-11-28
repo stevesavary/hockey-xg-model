@@ -369,7 +369,7 @@ Best CV log loss:
 0.21919401713435507
 ```
 
-This model was then tested on data from the 2026 to compare it to the one using default hyperparameters.
+This model was then tested on data from the 2026 season to compare it to the one using default hyperparameters.
 
 | Hyperparameters | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 |---|---|---|---|---|---|---|
