@@ -150,7 +150,7 @@ These should help the model capture situations of high pressure where shots coul
 
 `is_rush`: Whether a shot comes from a counterattack.
 
-There feature are added to help the model learn links between game flow data and scoring probability. A shot is deemed to have been the result of a rebound if it happens within two seconds of a shot taken by the same team, while a shot from a counterattack is defined as a shot taken within eight seconds of a shot taken by the opposing team. 
+There feature are added to help the model learn links between game flow data and scoring probability. A shot is deemed to have been the result of a rebound if it happens within three seconds of a shot taken by the same team, while a shot from a counterattack is defined as a shot taken within eight seconds of a shot taken by the opposing team. 
 
 #### Target
 
