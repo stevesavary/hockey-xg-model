@@ -181,8 +181,19 @@ The data suggest that the model performs particularly well on the 2023-24 season
 
 ## Model Selection
 
+Most modern expected goal models use a gradient boosting classification tree such as sklearn's HistGradientBoostingClassifier. However, it is still interesting to consider how it performs against other classification algorithms such as logistic regression or random forest.
 
+All three algorithm were trained with a set of default hyperparameters on three different three season windows and applied to the following season. The following table shows the mean scores for all three training and test season combinations for each algorithm.
 
+| Algorithm | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
+| --- | --- | --- | --- | --- | --- | --- |
+| Logistic Regression | 0.2215 | 0.05899 | 0.7482 | 1986 | 2015 | 1.014 |
+| Random Forest | 0.2201 | 0.05879 | 0.7497 | 1986 | 2053 | 1.033 |
+| Gradient Boosting | 0.2188 | 0.05866 | 0.7546 | 1986 | 2049 | 1.031 |
+
+The test confirms that gradient boosting outperforms the other algorithm. Importantly, it should be noted that the trends observed in the mean values also appears in all three individual test seasons. In other words, gradient boosting performs better in all three metrics for all three test seasons.
+
+Considering the initial bias towards gradient boosting, it makes sense to select it for this project. Still, a more thorough investigation would be required to establish whether these results are statistically significant. It should also be noted that all tests were done with a default set of hyperparameters without any tuning.
 
 ## Data Selection
 
@@ -293,7 +304,7 @@ The feature sets were then progressively added to the model and its performance 
 | 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow | 0.2203 | 0.05950 | 0.7602 | 1955 | 1904 | 0.974 |
 | 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow, Inferred | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
 
-The test results show that there is a major improvement when the game situation features are added to the sole shot location features, while adding the game flow feature provides a much smaller, though still noticeable improvement. The inferred features still seem to improve the model, but to a much smaller extent. Calibration is remarkably consistent through all sets of features. Another thing to notice is that the results are very similar between the two test seasons.
+The test results show that there is a major improvement when the game situation features are added to the shot location features, while adding the game flow features provides a much smaller, though still noticeable improvement. The inferred features still seem to improve the model, but to a much smaller extent. Calibration is remarkably consistent through all sets of features. Another thing to notice is that the results are very similar between the two test seasons.
 
 Since all sets of features have a positive impact on the model's predictive power, it makes sense to keep them in the final version.
 
