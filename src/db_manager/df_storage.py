@@ -9,8 +9,10 @@ from db_manager import SQLConnectionManager
 MAX_SQLITE_PARAMS: Final[int] = 32766 # The amount of dataframe columns SQLite can save in a single chunk
 
 
-# Class that handle saving a pandas dataframe to the database and loading
-# a pandas dataframe from the database
+"""
+Class that handle saving a pandas dataframe to the database and loading
+a pandas dataframe from the database
+"""
 class DataFrameStore:
     def __init__(self, connection_manager: SQLConnectionManager):
         self.connection_manager = connection_manager

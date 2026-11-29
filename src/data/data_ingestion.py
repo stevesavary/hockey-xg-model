@@ -9,13 +9,15 @@ if TYPE_CHECKING:
     from db_manager import DataFrameStore
 
 
-# Load the raw data from the database if get_from_api = False
-# Call the API and extract the data if get_from_api = True
-# 
-# Relevant fields contained in the JSON structure received from the API:
-# actions: summary of goals, penalties and goalkeeper changes. Used to deduce which shots were taken against an empty
-# shotsHome: all shots taken by the home team
-# shotsAway: all shots taken by the visiting team
+"""
+Load the raw data from the database if get_from_api = False
+Call the API and extract the data if get_from_api = True
+
+Relevant fields contained in the JSON structure received from the API:
+actions: summary of goals, penalties and goalkeeper changes. Used to deduce which shots were taken against an empty
+shotsHome: all shots taken by the home team
+shotsAway: all shots taken by the visiting team
+"""
 def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[str, dict[str, pd.DataFrame]]:
     if get_from_api:
         print('Getting data from public API')
@@ -77,7 +79,9 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
         return load_data(df_store)
 
 
-# Fetch season data from the API and puts them in a list
+"""
+Fetch a single season worth of game data from the API and puts them in a list
+"""
 def fetch_data(season: int) -> list[dict[str, Any]]:
     print(f'Fetching data for {season} season')
     
@@ -97,7 +101,9 @@ def fetch_data(season: int) -> list[dict[str, Any]]:
     return season_data
 
 
-# Load shot data from the database into dataframes and returns a dictionary of all dataframes
+"""
+Load shot data from the database into dataframes and returns a dictionary of all dataframes
+"""
 def load_data(df_store: DataFrameStore) -> dict[str, dict[str, pd.DataFrame]]:
     print('Loading raw data from database')
     data_dict = {}

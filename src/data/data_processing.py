@@ -14,30 +14,31 @@ POSX_GOAL: Final[int] = 15
 POSY_GOAL: Final[int] = 4
 
 
-# Receives a dataframe of raw shot data for each season with columns:
-#
-# game_id: unique ID of the game
-# team_id: unique ID of the team who took the shot
-# posX: X coordinate where the shot was taken (0 = right board, 30 = left board)
-# posY: Y coordinate where the shot was taken (0 = back board, 4 = goal line, 24 = blue line)
-# sit: EQ = equal strength, PP = power play, PK = shorthanded
-# time: time in seconds at which the shot was taken
-# type: result of the shot (possible values: BLOCK, MISS, SOG, POST, GOAL)
-# 
-# Returns a dataframe of the shot features used to train the model for each season with columns:
-#
-# distance: distance to the centre of the net
-# angle: angle to the centre of the net (absolute value as there is no feature differenciating shots taken from the left or right side,
-#        negative values indicate shots taken from behind the goal line)
-# is_pp: 1 if the shot is taken by a team on the power play
-# is_sh: 1 if the shot is taken by a team playing shorthanded
-# time_since_last_shot_capped: how many seconds passed since the last shot (capped at 20s)
-# is_same_team: 1 if the shot is taken by the team who took the last shot
-# is_rebound: 1 if the shot is taken by the team who took the last shot and within 3 seconds of it
-# is_rush: 1 if the shot is not taken by the team who took the last shot and within 8 seconds of it
-# is_en: 1 if the shot is taken against an empty net
-# is_goal: 1 if the shot results in a goal
+"""
+Receives a dataframe of raw shot data for each season with columns:
 
+game_id: unique ID of the game
+team_id: unique ID of the team who took the shot
+posX: X coordinate where the shot was taken (0 = right board, 30 = left board)
+posY: Y coordinate where the shot was taken (0 = back board, 4 = goal line, 24 = blue line)
+sit: EQ = equal strength, PP = power play, PK = shorthanded
+time: time in seconds at which the shot was taken
+type: result of the shot (possible values: BLOCK, MISS, SOG, POST, GOAL)
+
+Returns a dataframe of the shot features used to train the model for each season with columns:
+
+distance: distance to the centre of the net
+angle: angle to the centre of the net (absolute value as there is no feature differenciating shots taken from the left or right side,
+       negative values indicate shots taken from behind the goal line)
+is_pp: 1 if the shot is taken by a team on the power play
+is_sh: 1 if the shot is taken by a team playing shorthanded
+time_since_last_shot_capped: how many seconds passed since the last shot (capped at 20s)
+is_same_team: 1 if the shot is taken by the team who took the last shot
+is_rebound: 1 if the shot is taken by the team who took the last shot and within 3 seconds of it
+is_rush: 1 if the shot is not taken by the team who took the last shot and within 8 seconds of it
+is_en: 1 if the shot is taken against an empty net
+is_goal: 1 if the shot results in a goal
+"""
 def process_data(dict_df_raw_data: dict[str, dict[str, pd.DataFrame]], df_store: DataFrameStore, do_processing: bool=True) -> dict[str, pd.DataFrame]:
     if not do_processing:
         return load_processed_data(list(dict_df_raw_data.keys()), df_store)
@@ -121,8 +122,9 @@ def process_data(dict_df_raw_data: dict[str, dict[str, pd.DataFrame]], df_store:
 
     return dict_df_training_data
 
-
-# Load processed shot data from the database into dataframes and returns a dictionary of all dataframes
+"""
+Load processed shot data from the database into dataframes and returns a dictionary of all dataframes
+"""
 def load_processed_data(seasons: list[str], df_store: DataFrameStore) -> dict[str, pd.DataFrame]:
     print('Loading processed data from database')
     dict_df_training_data = {}
@@ -132,8 +134,9 @@ def load_processed_data(seasons: list[str], df_store: DataFrameStore) -> dict[st
 
     return dict_df_training_data
 
-
-# Check whether all preprocessed data are present in the database
+"""
+Check whether all preprocessed data are present in the database
+"""
 def preprocessed_data_in_db(df_store: DataFrameStore) -> bool:
     for season in GAMES_BY_SEASON:
         if not df_store.table_has_data(get_training_data_table_name(str(season))):
@@ -145,29 +148,33 @@ def get_training_data_table_name(season: str) -> str:
     return f'training_data_{season}'
 
 
-# Turns the string encode game time from the "actions" field into a timestamp in seconds as used in the 
-# "shotsHome" and "shotsAway" fields
-# Ex: "4724" = 47 minutes 24 seconds = 2844 seconds
+"""
+Turns the string encode game time from the "actions" field into a timestamp in seconds as used in the 
+"shotsHome" and "shotsAway" fields
+Ex: "4724" = 47 minutes 24 seconds = 2844 seconds
+"""
 def get_time_sec(time_str: str) -> int:
     min, sec = int(time_str[:-2]), int(time_str[-2:])
     return min*60 + sec
 
 
-# Receives a dataframe with goalkeeper actions with columns
-#
-# "game_id": unique ID of the game in which the goalkeeper was pulled or put back in
-# "teamId": unique ID of the team that pulled or put back the goalkeeper
-# "action": "in" / "out"
-# "time": game time as a string (ex: "4724" = 47 minutes 24 seconds)
-# 
-# Returns a list of dictonaries containing all the period in which a team pulled its goalkeeper with format
-# {
-#   "game_id": unique ID of the game in which the goalkeeper was pulled
-#   "team_id": unique ID of the team that pulled the goalkeeper
-#   "gk_out": the game time (in seconds) at which the goalkeeper was pulled
-#   "gk_in": the game time (in seconds) at which the goalkeeper was put back 
-#            (3600 if a team ends regulation with the goalkeeper pulled, 3900 if a team ends overtime with the goalkeeper pulled)
-# }
+"""
+Receives a dataframe with goalkeeper actions with columns
+
+"game_id": unique ID of the game in which the goalkeeper was pulled or put back in
+"teamId": unique ID of the team that pulled or put back the goalkeeper
+"action": "in" / "out"
+"time": game time as a string (ex: "4724" = 47 minutes 24 seconds)
+
+Returns a list of dictonaries containing all the period in which a team pulled its goalkeeper with format
+{
+  "game_id": unique ID of the game in which the goalkeeper was pulled
+  "team_id": unique ID of the team that pulled the goalkeeper
+  "gk_out": the game time (in seconds) at which the goalkeeper was pulled
+  "gk_in": the game time (in seconds) at which the goalkeeper was put back 
+           (3600 if a team ends regulation with the goalkeeper pulled, 3900 if a team ends overtime with the goalkeeper pulled)
+}
+"""
 def get_en_times(df_gk_actions: pd.DataFrame) -> list[dict]:
     df_gk_actions = df_gk_actions.sort_values(by=['game_id', 'teamId', 'time'])
     gk_actions = df_gk_actions.to_dict(orient='records')
@@ -189,9 +196,11 @@ def get_en_times(df_gk_actions: pd.DataFrame) -> list[dict]:
     return en_times
 
 
-# Receives a row from the shot dataframe and the list of time periods in which a goalkeeper was pulled built by
-# the get_en_times function
-# Returns a boolean that says whether a shot was taken against an empty net
+"""
+Receives a row from the shot dataframe and the list of time periods in which a goalkeeper was pulled built by
+the get_en_times function
+Returns a boolean that says whether a shot was taken against an empty net
+"""
 def get_is_en(row: pd.Series, en_times: list[dict]) -> bool:
     return any(
         en_time['gk_out'] <= row['time'] <= en_time['gk_in'] 
