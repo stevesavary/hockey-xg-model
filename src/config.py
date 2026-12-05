@@ -27,8 +27,8 @@ TEST_SEASON: Final[List[int]] = [2027]
 
 # Data download information
 GAMES_BY_SEASON: Final[dict[int, int]] = {
-    2019: 300,
-    2020: 300,
+    #2019: 300,
+    #2020: 300,
     2021: 312,
     2022: 338,
     2023: 364,

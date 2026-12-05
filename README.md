@@ -97,10 +97,12 @@ Where `shotsHome` and `shotsAway` list the shots taken by the home and visiting 
 | `pid` | The ID of the player taking the shot |
 | `sec` | The period in which the shot was taken |
 | `time` | The game time (in seconds) at which the shot was taken |
-| `sit` | The game situation. The possible values are "PP", "PK" and "EQ". |
+| `sit` | The game situation. The possible values are "PP", "PK" and "EQ" (from the point of view of the home team). |
 | `type` | The result of the shot. The possible values are "BLOCK", "MISS", "SOG", "POST" and "GOAL" |
 | `posX` | The X coordinate from which the shot was taken. 0 represents the right board and 30 the left board (from the point of view of the attacking team) |
 | `posY` | The Y coordinate from which the shot was taken. 0 represents the end board, the goal line is at Y=4 and the blue line at Y=24 |
+
+Note that the value in the `sit` field must be converted to reflect the situation from the point of view of the team taking the shot.
 
 There is no field for empty net situations. However, the `actions` field from the main JSON structure provides a list of goal scored, penalties and goalkeeper changes that can be used to retrieve this information. Its contains, among others, the following fields:
 
@@ -187,11 +189,11 @@ These three algorithm were trained with a set of default hyperparameters on thre
 
 | Algorithm | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 | --- | --- | --- | --- | --- | --- | --- |
-| Logistic Regression | 0.2215 | 0.05899 | 0.7482 | 1986 | 2015 | 1.014 |
-| Random Forest | 0.2201 | 0.05879 | 0.7497 | 1986 | 2053 | 1.033 |
-| Gradient Boosting | 0.2188 | 0.05866 | 0.7546 | 1986 | 2049 | 1.031 |
+| Logistic Regression | 0.2215 | 0.05900 | 0.7486 | 1988 | 2016 | 1.014 |
+| Random Forest | 0.2199 | 0.05876 | 0.7505 | 1988 | 2054 | 1.033 |
+| Gradient Boosting | 0.2185 | 0.05862 | 0.7556 | 1988 | 2049 | 1.031 |
 
-The test confirms that gradient boosting outperforms the other algorithm. Importantly, it should be noted that the trends observed in the mean values also appears in all three individual test seasons. In other words, gradient boosting performs better in all three metrics for all three test seasons. More importantly, the results are already better than the league's own model.
+The test confirms that gradient boosting outperforms the other algorithms. It should be noted that the trends observed in the mean values also appears in all three individual test seasons. In other words, gradient boosting performs better in all three metrics for all three test seasons. Moreover, the results are already better than the league's own model.
 
 Considering the initial bias towards gradient boosting, it makes sense to select it for this project. Still, a more thorough investigation would be required to establish whether these results are statistically significant. It should also be noted that all tests were done with a default set of hyperparameters without any tuning.
 
@@ -211,14 +213,14 @@ A quick inspection of the data reveals the following characteristics:
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2019 | 25371 | 518 | 2.04 | 18.18 | 2.47 | 0.53 | 5.83 | 1.92 |
 | 2020 | 25378 | 601 | 2.37 | 17.16 | 2.36 | 0.45 | 4.91 | 1.84 |
-| 2021 | 26378 | 1822 | 6.91 | 11.16 | 11.4 | 0.64 | 8.48 | 1.49 |
-| 2022 | 28172 | 1913 | 6.79 | 10.89 | 9.2 | 0.65 | 7.14 | 1.68 |
-| 2023 | 29426 | 2064 | 7.01 | 10.49 | 9.42 | 0.83 | 7.19 | 1.57 |
-| 2024 | 30231 | 2011 | 6.65 | 9.99 | 8.27 | 0.85 | 7.3 | 1.45 |
-| 2025 | 29592 | 1997 | 6.75 | 9.38 | 8.1 | 0.76 | 7.64 | 1.43 |
-| 2026 | 28283 | 1955 | 6.91 | 9.32 | 7.9 | 0.87 | 6.31 | 1.27 |
+| 2021 | 26378 | 1822 | 6.91 | 19.46 | 3.10 | 0.64 | 8.48 | 1.49 |
+| 2022 | 28172 | 1913 | 6.79 | 17.23 | 2.86 | 0.65 | 7.14 | 1.68 |
+| 2023 | 29426 | 2064 | 7.01 | 17.41 | 2.50 | 0.83 | 7.19 | 1.57 |
+| 2024 | 30231 | 2011 | 6.65 | 15.82 | 2.44 | 0.85 | 7.3 | 1.45 |
+| 2025 | 29592 | 1997 | 6.75 | 15.44 | 2.04 | 0.76 | 7.64 | 1.43 |
+| 2026 | 28283 | 1955 | 6.91 | 15.18 | 2.05 | 0.87 | 6.31 | 1.27 |
 
-There is obviously an issue with data from the 2019 and 2020 seasons. First of all, the amount of goals recorded is not correct (this is confirmed by a quick look at the league table for these seasons). In addition, the proportion of shots recorded in different situation is considerably different from other seasons, which suggest either dramatic changes in the way the game was played, or more likely a change in the way shots were recorded. Either way, it is reasonable to exclude the 2019 and 2020 seasons from the data used to train the model.
+There is obviously an issue with the amount of goals recorded during the 2019 and 2020 seasons (a quick look at the league table for these seasons confirms that the data are not correct). It is thus reasonable to exclude the 2019 and 2020 seasons from the data used to train the model. Otherwise, the proportion of shots taken in the different game situations is fairly consistent and suggests that there was no change in the way data are recorded.
 
 ### Test Results
 
@@ -226,54 +228,54 @@ There is obviously an issue with data from the 2019 and 2020 seasons. First of a
 
 | Training Seasons | Test Season | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2021, 22 | 2023 | 0.2277 | 0.06143 | 0.7436 | 2064 | 2255 | 1.093 |
-| 2022, 23 | 2024 | 0.2175 | 0.05803 | 0.7497 | 2011 | 2233 | 1.110 |
-| 2023, 24 | 2025 | 0.2189 | 0.05857 | 0.7520 | 1997 | 1968 | 0.985 |
-| 2024, 25 | 2026 | 0.2206 | 0.05955 | 0.7605 | 1955 | 1837 | 0.940 |
+| 2021, 22 | 2023 | 0.2277 | 0.06145 | 0.7432 | 2064 | 2254 | 1.092 |
+| 2022, 23 | 2024 | 0.2173 | 0.05801 | 0.7505 | 2011 | 2232 | 1.110 |
+| 2023, 24 | 2025 | 0.2188 | 0.05856 | 0.7523 | 1997 | 1968 | 0.985 |
+| 2024, 25 | 2026 | 0.2202 | 0.05951 | 0.7617 | 1955 | 1839 | 0.941 |
 | | | | | | | | |
-| 2021, 22, 23 | 2024 | 0.2172 | 0.05789 | 0.7508 | 2011 | 2251 | 1.119 |
-| 2022, 23, 24 | 2025 | 0.2188 | 0.05855 | 0.7517 | 1997 | 2047 | 1.025 |
-| 2023, 24, 25 | 2026 | 0.2204 | 0.05954 | 0.7612 | 1955 | 1850 | 0.946 |
+| 2021, 22, 23 | 2024 | 0.2170 | 0.05789 | 0.7514 | 2011 | 2249 | 1.118 |
+| 2022, 23, 24 | 2025 | 0.2187 | 0.05852 | 0.7526 | 1997 | 2046 | 1.025 |
+| 2023, 24, 25 | 2026 | 0.2199 | 0.05946 | 0.7628 | 1955 | 1851 | 0.947 |
 | | | | | | | | |
-| 2021, 22, 23, 24 | 2025 | 0.2187 | 0.05852 | 0.7518 | 1997 | 2071 | 1.037 |
-| 2022, 23, 24, 25 | 2026 | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
+| 2021, 22, 23, 24 | 2025 | 0.2185 | 0.05847 | 0.7527 | 1997 | 2069 | 1.036 |
+| 2022, 23, 24, 25 | 2026 | 0.2198 | 0.05943 | 0.7622 | 1955 | 1905 | 0.974 |
 | | | | | | | | |
-| 2021, 22, 23, 24, 25 | 2026 | 0.2204 | 0.05951 | 0.7602 | 1955 | 1925 | 0.985 |
+| 2021, 22, 23, 24, 25 | 2026 | 0.2199 | 0.05944 | 0.7618 | 1955 | 1926 | 0.985 |
 
 #### Summary
 
 | Size of Training Dataset | Mean Log Loss | Mean Brier Score | Mean ROC-AUC | Goal Ratio |
 | --- | --- | --- | --- | --- |
-| 2 seasons | 0.2211 | 0.05939 | 0.7514 | 1.033 |
-| 3 seasons | 0.2188 | 0.05866 | 0.7545 | 1.031 |
-| 4 seasons | 0.2194 | 0.05900 | 0.7562 | 1.005 |
-| 5 seasons | 0.2204 | 0.05951 | 0.7602 | 0.984 |
+| 2 seasons | 0.2210 | 0.05938 | 0.7519 | 1.033 |
+| 3 seasons | 0.2185 | 0.05862 | 0.7556 | 1.031 |
+| 4 seasons | 0.2192 | 0.05895 | 0.7575 | 1.006 |
+| 5 seasons | 0.2199 | 0.05944 | 0.7618 | 0.985 |
 
-The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC, which increases with the size of the training dataset. A four season training window performs notably better at predicting the amount of goal scored, despite a slightly worse log loss and Brier score. This impression can be confirmed by looking at calibration.
+The experiments suggest that the model performs better when trained over 3 or 4 seasons, excepts for ROC-AUC, which increases with the size of the training dataset. A four season training window performs notably better at predicting the amount of goal scored, despite a slightly worse log loss and Brier score than a three season one. This impression can be confirmed by looking at calibration.
 
 #### Calibration
 
 Training on 2021, 22, 23 and 24, Testing on 2025
-| Bin | Actual Goal Rate | Predicted xG | Shots | Pred. xG Confidence Interval |
+| Bin | Actual Goal Rate | Predicted xG | Shots | Pred. xG 95% Confidence Interval |
 | --- | --- | --- | --- | --- |
-| (0.0, 0.05] | 0.0226 | 0.0220 | 14934 | 0.00235 |
-| (0.05, 0.1] | 0.0719 | 0.0769 | 5978 | 0.00675 |
-| (0.1, 0.2]  | 0.1284 | 0.1345 | 8093 | 0.00743 |
-| (0.2, 0.4]  | 0.2217 | 0.2481 | 442 | 0.0403 |
-| **(0.4, 0.7]**  | **0.6000** | **0.5057** | **110** | **0.0934** |
-| (0.7, 1.0]  | 0.7714 | 0.8109 | 35 | 0.130 |
+| (0.0, 0.05] | 0.0222 | 0.0217 | 14968 | 0.00233 |
+| (0.05, 0.1] | 0.0722 | 0.0773 | 5829 | 0.00686 |
+| (0.1, 0.2]  | 0.1277 | 0.1348 | 8272 | 0.00736 |
+| (0.2, 0.4]  | 0.2546 | 0.2516 | 381 | 0.0436 |
+| (0.4, 0.7]  | 0.5981** | 0.5057 | 107 | 0.0947 |
+| (0.7, 1.0]  | 0.7714 | 0.8116 | 35 | 0.130 |
 
 Training on 2022, 23, 24 and 25, Testing on 2026
 | Bin | Actual Goal Rate | Predicted xG | Shots | Pred. xG Confidence Interval |
 | --- | --- | --- | --- | --- |
-| (0.0, 0.05] | 0.0219 | 0.0218 | 14690 | 0.00236 |
-| (0.05, 0.1] | 0.0760 | 0.0757 | 6160 | 0.00661 |
-| (0.1, 0.2]  | 0.1430 | 0.1361 | 6912 | 0.00808 |
-| (0.2, 0.4]  | 0.2381 | 0.2509 | 378 | 0.0437 |
-| (0.4, 0.7]  | 0.5045 | 0.5085 | 111 | 0.0930 |
-| **(0.7, 1.0]**  | **0.9375** | **0.7887** | **32** | **0.141** |
+| (0.0, 0.05] | 0.0212 | 0.0216 | 14731 | 0.00235 |
+| (0.05, 0.1] | 0.0780 | 0.0760 | 5937 | 0.00674 |
+| (0.1, 0.2]  | 0.1407 | 0.1355 | 7109 | 0.00796 |
+| (0.2, 0.4]  | 0.2597 | 0.2507 | 362 | 0.0446 |
+| (0.4, 0.7]  | 0.4955 | 0.5082 | 111 | 0.0930 |
+| **(0.7, 1.0]**  | **0.9394** | **0.7886** | **33** | **0.139** |
 
-The model shows good performances across the board, particularly for the top three bins, which include around 98% of the shots taken in either test season. Across the two experiments, only two bins (marked in bold) show an actual goal rate falling outside of the 95% confidence interval of the predicted xG. In both cases, this can be explained by the large amount of shots against an empty net (66/110 and 32/32 respectively). Since the data offer no information about pressure on the shooter, arguably the most important factor to evaluate the likelihood to score when there is no goalkeeper, it would be difficult to improve the model for this particular situation.
+The model shows good performances across the board, particularly for the top three bins, which include around 98% of the shots taken in either test season. Across the two experiments, only one bin (marked in bold) shows an actual goal rate falling outside of the 95% confidence interval of the predicted xG. This can be explained by the fact that all 33 shots were taken against an empty net. Since the data offer no information about pressure on the shooter, arguably the most important factor to evaluate the likelihood to score when there is no goalkeeper, it would be difficult to improve the model for this particular situation.
 
 In the end, a four season training window was retained.
 
@@ -294,15 +296,15 @@ The feature sets were then progressively added to the model and its performance 
 
 | Training Seasons | Test Season | Features | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 |---|---|---|---|---|---|---|---|---|
-| 2021, 22, 23, 24 | 2025 | Location | 0.2280 | 0.06049 | 0.7165 | 1997 | 2081 | 1.042 |
-| 2021, 22, 23, 24 | 2025 | Location, Game Situation | 0.2193 | 0.05866 | 0.7484 | 1997 | 2070 | 1.037 |
-| 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow | 0.2187 | 0.05852 | 0.7518 | 1997 | 2071 | 1.037 |
-| 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow, Inferred | 0.2186 | 0.05851 | 0.7520 | 1997 | 2071 | 1.037 |
+| 2021, 22, 23, 24 | 2025 | Location | 0.2279 | 0.06048 | 0.7171 | 1997 | 2081 | 1.042 |
+| 2021, 22, 23, 24 | 2025 | Location, Game Situation | 0.2191 | 0.05864 | 0.7492 | 1997 | 2067 | 1.035 |
+| 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow | 0.2186 | 0.05851 | 0.7526 | 1997 | 2069 | 1.036 |
+| 2021, 22, 23, 24 | 2025 | Location, Game Situation, Game Flow, Inferred | 0.2185 | 0.05847 | 0.7527 | 1997 | 2069 | 1.036 |
 ||||||||||
-| 2022, 23, 24, 25 | 2026 | Location | 0.2282 | 0.06128 | 0.7347 | 1955 | 1908 | 0.976 |
-| 2022, 23, 24, 25 | 2026 | Location, Game Situation | 0.2209 | 0.05963 | 0.7583 | 1955 | 1905 | 0.974 |
-| 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow | 0.2203 | 0.05950 | 0.7602 | 1955 | 1904 | 0.974 |
-| 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow, Inferred | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
+| 2022, 23, 24, 25 | 2026 | Location | 0.2279 | 0.06128 | 0.7346 | 1955 | 1909 | 0.976 |
+| 2022, 23, 24, 25 | 2026 | Location, Game Situation | 0.2229 | 0.05955 | 0.7605 | 1955 | 1907 | 0.975 |
+| 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow | 0.2198 | 0.05944 | 0.7619 | 1955 | 1905 | 0.974 |
+| 2022, 23, 24, 25 | 2026 | Location, Game Situation, Game Flow, Inferred | 0.2198 | 0.05943 | 0.7622 | 1955 | 1905 | 0.974 |
 
 The test results show that there is a major improvement when the game situation features are added to the shot location features, while adding the game flow features provides a much smaller, though still noticeable improvement. The inferred features still seem to improve the model, but to a much smaller extent. Calibration is remarkably consistent through all sets of features. Another thing to notice is that the results are very similar between the two test seasons.
 
@@ -345,7 +347,7 @@ The dataset consisted of all data from the 2022, 2023, 2024 and 2025 seasons, tr
 Best parameters:
 {'min_samples_leaf': 125, 'max_leaf_nodes': 7, 'max_iter': 500, 'max_features': 0.8, 'max_depth': 3, 'max_bins': 200, 'learning_rate': 0.02, 'l2_regularization': 1}
 Best CV log loss:
-0.2191894978725868
+0.21913
 ```
 
 Further fine tuning was then done using the ```GridSearchCV``` class. The following options were considered:
@@ -364,17 +366,17 @@ Using the same dataset, still with 5-fold cross validation, resulted in:
 
 ```
 Best parameters:
-{'l2_regularization': 1, 'max_depth': 4, 'max_iter': 500, 'max_leaf_nodes': 9, 'min_samples_leaf': 100}
+{'l2_regularization': 2, 'max_depth': 3, 'max_iter': 600, 'max_leaf_nodes': 7, 'min_samples_leaf': 125}
 Best CV log loss:
-0.21919401713435507
+0.21909
 ```
 
 This model was then tested on data from the 2026 season to compare it to the one using default hyperparameters.
 
 | Hyperparameters | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 |---|---|---|---|---|---|---|
-| Default Set | 0.2202 | 0.05949 | 0.7606 | 1955 | 1903 | 0.973 |
-| Grid Search Result | 0.2203 | 0.05955 | 0.7610 | 1955 | 1904 | 0.974 |
+| Default Set | 0.2198 | 0.05943 | 0.7622 | 1955 | 1905 | 0.974 |
+| Grid Search Result | 0.2199 | 0.05950 | 0.7622 | 1955 | 1902 | 0.973 |
 
 This suggests that the default set of hyperparameters is extremely close to the optimal one. Since there is no statistically significant improvement, the final version will keep the default hyperparameters.
 

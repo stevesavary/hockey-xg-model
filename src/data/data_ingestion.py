@@ -40,7 +40,12 @@ def ingest_data(df_store: DataFrameStore, get_from_api: bool = False) -> dict[st
                 if "shotsAway" in game_data
             ]
 
-            df_shots = pd.DataFrame(home_shots + away_shots)
+            # The EQ / PP / SH in the sit field is given from the point of view of the home team
+            # => Modify the list of away shots to give the situation from a point of view of the team taking the shot
+            df_shots_home = pd.DataFrame(home_shots)
+            df_shots_away = pd.DataFrame(away_shots)
+            df_shots_away['sit'] = df_shots_away['sit'].replace({'PP': 'PK', 'PK': 'PP'})
+            df_shots = pd.concat([df_shots_home, df_shots_away])
 
             # Extract "in" and "out" actions from the actions data to get empty net time to create the is_en variable
             # Format of the actions field:
