@@ -8,7 +8,7 @@ This project was developped using Python 3.14.4, pandas 3.0.6 and scikit-learn 1
 
 #### Clone the repository
 ```bash
-git clone git@github.com:stevesavary/nl-xg-model.git
+git clone git@github.com:stevesavary/hockey-xg-model.git
 ```
 
 #### Create a virtual environment
