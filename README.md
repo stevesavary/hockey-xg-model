@@ -1,4 +1,4 @@
-# National League Expected Goals Model
+# Hockey Expected Goals Model
 
 This project trains an expected goal model for the National League, the highest level of hockey in Switzerland. It is entirely trained on data available on the public API at [www.nationalleague.ch](https://www.nationalleague.ch).
 
