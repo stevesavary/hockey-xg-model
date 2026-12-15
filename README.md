@@ -1,6 +1,6 @@
 # Hockey Expected Goals Model
 
-This project trains an expected goal model for the National League, the highest level of hockey in Switzerland. It is entirely trained on data available on the public API at [www.nationalleague.ch](https://www.nationalleague.ch).
+This project trains an expected goal model for the National League, the highest level of hockey in Switzerland. It is entirely trained on data available on the public API at [www.nationalleague.ch](https://www.nationalleague.ch). The model is then used by the data visualisation dashboard at [github.com/stevesavary/hockey-data-visualisation](https://github.com/stevesavary/hockey-data-visualisation).
 
 This project was developped using Python 3.14.4, pandas 3.0.6 and scikit-learn 1.9.1
 
