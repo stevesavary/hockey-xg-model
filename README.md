@@ -13,7 +13,7 @@ git clone git@github.com:stevesavary/hockey-xg-model.git
 
 #### Create a virtual environment
 ```bash
-cd nl-xg-model
+cd hockey-xg-model
 python -m venv venv
 venv\Scripts\activate (Windows) or source venv/bin/activate (Linux)
 ```
