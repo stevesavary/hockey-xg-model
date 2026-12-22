@@ -380,6 +380,17 @@ This model was then tested on data from the 2026 season to compare it to the one
 
 This suggests that the default set of hyperparameters is extremely close to the optimal one. Since there is no statistically significant improvement, the final version will keep the default hyperparameters.
 
+## Test Against 2026-27 Season
+
+As of 23 December 2026, more than halfway through the 2026-27 season, the model, benchmarked against the league's own model, performs as follow:
+
+| | Training Seasons | Test Season | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Model | 2023, 24, 25, 26 | 2027 | 0.2396 | 0.06512 | 0.7376 | 1280 | 1173 | 0.9167 |
+| Benchmark | ? | 2027 | 0.2503 | 0.06718 | 0.7168 | 1280 | 1219 | 0.9522 |
+
+The model outperforms the benchmark on all of log loss, Brier score and ROC-AUC, but scores slightly worse on the overall calibration.
+
 ## Potential Improvements
 
 As data are obtained from a public API, getting more information about game events is outside of our control. The only new information that could be derived from the available data is the handedness of the player taking a shot. However, it is not directly provided and it would be necessary to individually fill it for every player, which would represent a considerable amount of work, but is certainly doable. Whether such an addition is desirable is, however, debatable. If the objective of the model is to evaluate a player's scoring skills, his handedness definitely plays a part in evaluating the quality of his scoring chances. On the other hand, if the model is used to evaluate how good a team is at creating scoring opportunities, it should not favour or penalise shots because of the characteristics of the players taking them.
