@@ -386,10 +386,10 @@ As of 23 December 2026, more than halfway through the 2026-27 season, the model,
 
 | | Training Seasons | Test Season | Log Loss | Brier Score | ROC-AUC | Actual Goals Scored | Predicted Goals Scored | Goal Ratio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Model | 2023, 24, 25, 26 | 2027 | 0.2396 | 0.06512 | 0.7376 | 1280 | 1173 | 0.9167 |
-| Benchmark | ? | 2027 | 0.2503 | 0.06718 | 0.7168 | 1280 | 1219 | 0.9522 |
+| Model | 2023, 24, 25, 26 | 2027 | 0.2397 | 0.06517 | 0.7372 | 1322 | 1210 | 0.9153 |
+| Benchmark | ? | 2027 | 0.2500 | 0.06717 | 0.7175 | 1322 | 1261 | 0.9536 |
 
-The model outperforms the benchmark on all of log loss, Brier score and ROC-AUC, but scores slightly worse on the overall calibration.
+The model outperforms the benchmark on all of log loss, Brier score and ROC-AUC, but scores slightly worse on the overall calibration. The model also performs worse than on the 2025 and 2026 seasons.
 
 ## Potential Improvements
 
